@@ -1,6 +1,7 @@
 # Royal Foot TV
 
-Suivez votre club préféré dans Home Assistant : prochain match, résultats, classement, buteurs, compositions, statistiques et probabilités de victoire,avec des cartes prêtes à l'emploi pour vos tableaux de bord.
+Suivez votre club préféré dans Home Assistant : prochain match, résultats, classement, buteurs, compositions, statistiques et probabilités de victoire.
+Avec des cartes prêtes à l'emploi pour vos tableaux de bord.
 
 **Version 2.0.0**
 
