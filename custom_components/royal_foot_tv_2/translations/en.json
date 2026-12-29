@@ -1,0 +1,99 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Royal Foot TV 2",
+        "description": "Choose an action.",
+        "menu_options": {
+          "competition": "Add a competition",
+          "management": "General management (club crests)"
+        }
+      },
+      "team": {
+        "title": "Royal Foot TV 2 — Select a team",
+        "description": "Choose your favourite team, or “Ignore” to follow the competition only.",
+        "data": {
+          "team_id": "Team"
+        }
+      },
+      "management": {
+        "title": "Royal Foot TV — General management",
+        "description": "One central configuration to import club crests for all teams and competitions."
+      },
+      "competition": {
+        "title": "Royal Foot TV 2 — Select a league",
+        "description": "Choose the competition to follow.",
+        "data": {
+          "league": "League",
+          "api_key": "football-data.org key (optional)",
+          "footao": "footao.tv TV channels (off by default)",
+          "highlightly_key": "Highlightly key (optional)"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "No data for this competition (a football-data.org key may be required)."
+    },
+    "abort": {
+      "already_configured": "This team is already configured.",
+      "management_already_configured": "Royal Foot TV general management is already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Royal Foot TV 2",
+        "menu_options": {
+          "settings": "Reminders, notifications and lights",
+          "match": "Fix a kickoff time or stadium",
+          "logos": "Manage crests"
+        }
+      },
+      "settings": {
+        "title": "Match reminders",
+        "description": "Reminder and notifications are disabled until a notification service is chosen. The reminder text accepts the variables home, away, time, minutes, venue and league, written between curly braces. Quiet hours only apply to kick-off, goal and full-time notifications.",
+        "data": {
+          "notify_service": "Notification service",
+          "reminder_minutes": "Reminder before kickoff (minutes)",
+          "message": "Message text",
+          "notify_kickoff": "Notify at kick-off",
+          "notify_goal": "Notify on every goal",
+          "notify_match_end": "Notify at full time",
+          "silence_start": "Quiet hours start (event notifications)",
+          "silence_end": "Quiet hours end",
+          "lights": "Lights (Philips Hue, Ambilight, ...)",
+          "light_kickoff": "Team colors at kickoff",
+          "light_goal": "Flash when your team scores",
+          "light_prematch": "Pre-match mood (minutes, 0 = off)",
+          "light_restore": "Restore lights when the match ends"
+        }
+      },
+      "logos": {
+        "title": "Club crest management",
+        "description": "No club crests are included: initials are shown. To use images: 1) download them yourself and check you may use them; 2) name each file after the club (lyon.png) or zip them; 3) pick the file below. For a single image, enter the club.",
+        "data": {
+          "fichier": "File",
+          "club": "Club (single image)"
+        }
+      },
+      "match": {
+        "title": "Fix a match",
+        "description": "Use when the data source is not up to date.",
+        "data": {
+          "match": "Match",
+          "date": "Date and time",
+          "stade": "Stadium",
+          "supprimer": "Remove correction"
+        }
+      }
+    },
+    "error": {
+      "aucun_logo": "No club recognised in this file."
+    },
+    "abort": {
+      "imported": "{count} logo(s) imported.",
+      "corrected": "Saved.",
+      "aucun_match": "No upcoming match."
+    }
+  }
+}

@@ -1,0 +1,3 @@
+diagnostic:
+  name: Diagnostic Highlightly
+  description: Vérifie les compétitions disponibles avec votre clé (environ 20 requêtes).

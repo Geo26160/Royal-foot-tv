@@ -1,0 +1,618 @@
+{
+  "Ligue 1": {
+    "Angers": {
+      "eq": "Angers",
+      "comp": "Ligue 1"
+    },
+    "Auxerre": {
+      "eq": "Auxerre",
+      "comp": "Ligue 1"
+    },
+    "Brest": {
+      "eq": "Brest",
+      "comp": "Ligue 1"
+    },
+    "Le Havre": {
+      "eq": "Le Havre",
+      "comp": "Ligue 1"
+    },
+    "Le Mans": {
+      "eq": "Le Mans",
+      "comp": "Ligue 2"
+    },
+    "Lens": {
+      "eq": "Lens",
+      "comp": "Ligue 1"
+    },
+    "Lille": {
+      "eq": "Lille",
+      "comp": "Ligue 1"
+    },
+    "Lorient": {
+      "eq": "Lorient",
+      "comp": "Ligue 1"
+    },
+    "Lyon": {
+      "eq": "Lyon OL",
+      "comp": "Ligue 1"
+    },
+    "Marseille": {
+      "eq": "Marseille OM",
+      "comp": "Ligue 1"
+    },
+    "Monaco": {
+      "eq": "Monaco",
+      "comp": "Ligue 1"
+    },
+    "Nice": {
+      "eq": "Nice",
+      "comp": "Ligue 1"
+    },
+    "Paris FC": {
+      "eq": "Paris FC",
+      "comp": "Ligue 1"
+    },
+    "PSG": {
+      "eq": "Paris PSG",
+      "comp": "Ligue 1"
+    },
+    "Rennes": {
+      "eq": "Rennes",
+      "comp": "Ligue 1"
+    },
+    "Strasbourg": {
+      "eq": "Strasbourg",
+      "comp": "Ligue 1"
+    },
+    "Toulouse": {
+      "eq": "Toulouse",
+      "comp": "Ligue 1"
+    },
+    "Troyes": {
+      "eq": "Troyes",
+      "comp": "Ligue 2"
+    }
+  },
+  "Ligue 2": {
+    "Annecy": {
+      "eq": "Annecy",
+      "comp": "Ligue 2"
+    },
+    "Boulogne": {
+      "eq": "Boulogne",
+      "comp": "Ligue 2"
+    },
+    "Clermont": {
+      "eq": "Clermont",
+      "comp": "Ligue 2"
+    },
+    "Dijon": {
+      "eq": "Dijon",
+      "comp": "Ligue 2"
+    },
+    "Dunkerque": {
+      "eq": "Dunkerque",
+      "comp": "Ligue 2"
+    },
+    "Grenoble": {
+      "eq": "Grenoble",
+      "comp": "Ligue 2"
+    },
+    "Guingamp": {
+      "eq": "Guingamp",
+      "comp": "Ligue 2"
+    },
+    "Laval": {
+      "eq": "Laval",
+      "comp": "Ligue 2"
+    },
+    "Metz": {
+      "eq": "Metz",
+      "comp": "Ligue 1"
+    },
+    "Montpellier": {
+      "eq": "Montpellier",
+      "comp": "Ligue 2"
+    },
+    "Nancy": {
+      "eq": "Nancy",
+      "comp": "Ligue 2"
+    },
+    "Nantes": {
+      "eq": "Nantes",
+      "comp": "Ligue 1"
+    },
+    "Pau": {
+      "eq": "Pau",
+      "comp": "Ligue 2"
+    },
+    "Red Star": {
+      "eq": "Red Star",
+      "comp": "Ligue 2"
+    },
+    "Reims": {
+      "eq": "Reims",
+      "comp": "Ligue 2"
+    },
+    "Rodez": {
+      "eq": "Rodez",
+      "comp": "Ligue 2"
+    },
+    "Saint-Etienne": {
+      "eq": "Saint-Etienne",
+      "comp": "Ligue 2"
+    },
+    "Sochaux": {
+      "eq": "Sochaux",
+      "comp": "Ligue 2"
+    }
+  },
+  "Liga": {
+    "Alaves": {
+      "eq": "Alaves",
+      "comp": "Liga"
+    },
+    "Athletic Bilbao": {
+      "eq": "Bilbao|Athletic Bilbao",
+      "comp": "Liga"
+    },
+    "Atletico Madrid": {
+      "eq": "Atlético",
+      "comp": "Liga"
+    },
+    "Barcelona": {
+      "eq": "Barcelone",
+      "comp": "Liga"
+    },
+    "Bétis": {
+      "eq": "Bétis",
+      "comp": "Liga"
+    },
+    "Celta Vigo": {
+      "eq": "Celta Vigo",
+      "comp": "Liga"
+    },
+    "Deportivo": {
+      "eq": "Deportivo La Corogne|Deportivo de A Coruña",
+      "comp": "Liga"
+    },
+    "Elche": {
+      "eq": "Elche",
+      "comp": "Liga"
+    },
+    "Espanyol": {
+      "eq": "Espanyol B.|Espanyol Barcelone",
+      "comp": "Liga"
+    },
+    "Getafe": {
+      "eq": "Getafe",
+      "comp": "Liga"
+    },
+    "Levante": {
+      "eq": "Levante UD",
+      "comp": "Liga"
+    },
+    "Malaga": {
+      "eq": "Malaga",
+      "comp": "Liga"
+    },
+    "Osasuna": {
+      "eq": "Osasuna",
+      "comp": "Liga"
+    },
+    "Racing Santander": {
+      "eq": "Racing Santander|Racing de Santander",
+      "comp": "Liga"
+    },
+    "Rayo Vallecano": {
+      "eq": "Rayo V.|Rayo Vallecano",
+      "comp": "Liga"
+    },
+    "Real Madrid": {
+      "eq": "Real Madrid",
+      "comp": "Liga"
+    },
+    "Real Sociedad": {
+      "eq": "R. Sociedad|Real Sociedad",
+      "comp": "Liga"
+    },
+    "Séville": {
+      "eq": "Séville FC",
+      "comp": "Liga"
+    },
+    "Valencia": {
+      "eq": "Valence CF",
+      "comp": "Liga"
+    },
+    "Villarreal": {
+      "eq": "Villarreal",
+      "comp": "Liga"
+    }
+  },
+  "Serie A": {
+    "AC Milan": {
+      "eq": "Milan",
+      "comp": "Serie A"
+    },
+    "Atalanta": {
+      "eq": "Atalanta",
+      "comp": "Serie A"
+    },
+    "Bologna": {
+      "eq": "Bologne",
+      "comp": "Serie A"
+    },
+    "Cagliari": {
+      "eq": "Cagliari",
+      "comp": "Serie A"
+    },
+    "Como": {
+      "eq": "Como",
+      "comp": "Serie A"
+    },
+    "Fiorentina": {
+      "eq": "Fiorentina",
+      "comp": "Serie A"
+    },
+    "Frosinone": {
+      "eq": "Frosinone",
+      "comp": "Serie A"
+    },
+    "Genoa": {
+      "eq": "Genoa||G&ecirc;nes",
+      "comp": "Serie A"
+    },
+    "Inter Milan": {
+      "eq": "Inter",
+      "comp": "Serie A"
+    },
+    "Juventus": {
+      "eq": "Juventus",
+      "comp": "Serie A"
+    },
+    "Lazio": {
+      "eq": "Lazio",
+      "comp": "Serie A"
+    },
+    "Lecce": {
+      "eq": "Lecce",
+      "comp": "Serie A"
+    },
+    "Monza": {
+      "eq": "Monza",
+      "comp": "Serie A"
+    },
+    "Naples": {
+      "eq": "Naples",
+      "comp": "Serie A"
+    },
+    "Parme": {
+      "eq": "Parme",
+      "comp": "Serie A"
+    },
+    "Roma": {
+      "eq": "Roma",
+      "comp": "Serie A"
+    },
+    "Sassuolo": {
+      "eq": "Sassuolo",
+      "comp": "Serie A"
+    },
+    "Torino": {
+      "eq": "Torino",
+      "comp": "Serie A"
+    },
+    "Udinese": {
+      "eq": "Udinese",
+      "comp": "Serie A"
+    },
+    "Venezia": {
+      "eq": "Venezia",
+      "comp": "Serie A"
+    }
+  },
+  "Premier League": {
+    "Arsenal": {
+      "eq": "Arsenal",
+      "comp": "Premier League"
+    },
+    "Aston Villa": {
+      "eq": "Aston Villa",
+      "comp": "Premier League"
+    },
+    "Bournemouth": {
+      "eq": "Bournemouth",
+      "comp": "Premier League"
+    },
+    "Brentford": {
+      "eq": "Brentford",
+      "comp": "Premier League"
+    },
+    "Brighton": {
+      "eq": "Brighton",
+      "comp": "Premier League"
+    },
+    "Chelsea": {
+      "eq": "Chelsea",
+      "comp": "Premier League"
+    },
+    "Crystal Palace": {
+      "eq": "Crystal P.|Crystal Palace",
+      "comp": "Premier League"
+    },
+    "Everton": {
+      "eq": "Everton",
+      "comp": "Premier League"
+    },
+    "Fulham": {
+      "eq": "Fulham",
+      "comp": "Premier League"
+    },
+    "Leeds": {
+      "eq": "Leeds",
+      "comp": "Premier League"
+    },
+    "Liverpool": {
+      "eq": "Liverpool",
+      "comp": "Premier League"
+    },
+    "Manchester City": {
+      "eq": "Manchester C.",
+      "comp": "Premier League"
+    },
+    "Manchester Utd": {
+      "eq": "Manchester U.",
+      "comp": "Premier League"
+    },
+    "Newcastle": {
+      "eq": "Newcastle",
+      "comp": "Premier League"
+    },
+    "Nottingham": {
+      "eq": "Nottingham",
+      "comp": "Premier League"
+    },
+    "Sunderland": {
+      "eq": "Sunderland",
+      "comp": "Premier League"
+    },
+    "Tottenham": {
+      "eq": "Tottenham",
+      "comp": "Premier League"
+    },
+    "Coventry": {
+      "eq": "Coventry City",
+      "comp": "Premier League"
+    },
+    "Ipswich": {
+      "eq": "Ipswich Town",
+      "comp": "Premier League"
+    },
+    "Hull City": {
+      "eq": "Hull City",
+      "comp": "Premier League"
+    }
+  },
+  "Bundesliga": {
+    "Augsbourg": {
+      "eq": "Augsbourg",
+      "comp": "Bundesliga"
+    },
+    "Bayern Munich": {
+      "eq": "Bayern",
+      "comp": "Bundesliga"
+    },
+    "Cologne": {
+      "eq": "Cologne",
+      "comp": "Bundesliga"
+    },
+    "Dortmund": {
+      "eq": "Dortmund",
+      "comp": "Bundesliga"
+    },
+    "Elversberg": {
+      "eq": "Elversberg",
+      "comp": "Bundesliga"
+    },
+    "Francfort": {
+      "eq": "Francfort E.|Eintracht Francfort",
+      "comp": "Bundesliga"
+    },
+    "Fribourg": {
+      "eq": "Fribourg",
+      "comp": "Bundesliga"
+    },
+    "Hamburg": {
+      "eq": "Hambourg",
+      "comp": "Bundesliga"
+    },
+    "Hoffenheim": {
+      "eq": "Hoffenheim",
+      "comp": "Bundesliga"
+    },
+    "Leipzig": {
+      "eq": "Leipzig",
+      "comp": "Bundesliga"
+    },
+    "Leverkusen": {
+      "eq": "Leverkusen|Bayer Leverkusen",
+      "comp": "Bundesliga"
+    },
+    "Mayence": {
+      "eq": "Mayence FSV",
+      "comp": "Bundesliga"
+    },
+    "Monchengladbach": {
+      "eq": "Monchengladbach",
+      "comp": "Bundesliga"
+    },
+    "Paderborn": {
+      "eq": "Paderborn",
+      "comp": "Bundesliga"
+    },
+    "Schalke": {
+      "eq": "Schalke",
+      "comp": "Bundesliga"
+    },
+    "Stuttgart": {
+      "eq": "Stuttgart",
+      "comp": "Bundesliga"
+    },
+    "Union Berlin": {
+      "eq": "Union B.|Union Berlin",
+      "comp": "Bundesliga"
+    },
+    "Werder Brême": {
+      "eq": "Werder|Werder Br&ecirc;me",
+      "comp": "Bundesliga"
+    }
+  },
+  "Europe": {
+    "Besiktas": {
+      "eq": "Besiktas",
+      "comp": "Europe"
+    },
+    "Anderlecht": {
+      "eq": "Anderlecht",
+      "comp": "Europe"
+    }
+  },
+  "Equipe Nationale": {
+    "France": {
+      "eq": "France",
+      "comp": "Pays"
+    },
+    "Côte d'Ivoire": {
+      "eq": "Côte d’Ivoire|Cote d'Ivoire|Côte d'Ivoire",
+      "comp": "Pays"
+    },
+    "Italie": {
+      "eq": "Italie",
+      "comp": "Pays"
+    },
+    "Espagne": {
+      "eq": "Espagne",
+      "comp": "Pays"
+    },
+    "Bresil": {
+      "eq": "Bresil",
+      "comp": "Pays"
+    },
+    "Allemagne": {
+      "eq": "Allemagne",
+      "comp": "Pays"
+    },
+    "Belgique": {
+      "eq": "Belgique",
+      "comp": "Pays"
+    },
+    "Argentine": {
+      "eq": "Argentine",
+      "comp": "Pays"
+    },
+    "Portugal": {
+      "eq": "Portugal",
+      "comp": "Pays"
+    },
+    "Angleterre": {
+      "eq": "Angleterre",
+      "comp": "Pays"
+    },
+    "Algérie": {
+      "eq": "Algerie",
+      "comp": "Pays"
+    },
+    "Australie": {
+      "eq": "Australie",
+      "comp": "Pays"
+    },
+    "Autriche": {
+      "eq": "Autriche",
+      "comp": "Pays"
+    },
+    "Bosnie": {
+      "eq": "Bosnie",
+      "comp": "Pays"
+    },
+    "Canada": {
+      "eq": "Canada",
+      "comp": "Pays"
+    },
+    "CapVert": {
+      "eq": "CapVert",
+      "comp": "Pays"
+    },
+    "Colombie": {
+      "eq": "Colombie",
+      "comp": "Pays"
+    },
+    "Croatie": {
+      "eq": "Croatie",
+      "comp": "Pays"
+    },
+    "Curacao": {
+      "eq": "Curacao",
+      "comp": "Pays"
+    },
+    "Tchéquie": {
+      "eq": "Tchequie",
+      "comp": "Pays"
+    },
+    "Égypte": {
+      "eq": "Egypte",
+      "comp": "Pays"
+    },
+    "Ghana": {
+      "eq": "Ghana",
+      "comp": "Pays"
+    },
+    "Iran": {
+      "eq": "Iran",
+      "comp": "Pays"
+    },
+    "Japon": {
+      "eq": "Japon",
+      "comp": "Pays"
+    },
+    "Maroc": {
+      "eq": "Maroc",
+      "comp": "Pays"
+    },
+    "Mexique": {
+      "eq": "Mexique",
+      "comp": "Pays"
+    },
+    "Norvège": {
+      "eq": "Norvege",
+      "comp": "Pays"
+    },
+    "Pays-Bas": {
+      "eq": "Pays-Bas%7C%7CHollande",
+      "comp": "Pays"
+    },
+    "Sénégal": {
+      "eq": "Senegal",
+      "comp": "Pays"
+    },
+    "Suisse": {
+      "eq": "Suisse",
+      "comp": "Pays"
+    },
+    "Tunisie": {
+      "eq": "Tunisie",
+      "comp": "Pays"
+    },
+    "Turquie": {
+      "eq": "Turquie",
+      "comp": "Pays"
+    },
+    "Uruguay": {
+      "eq": "Uruguay",
+      "comp": "Pays"
+    },
+    "États-Unis": {
+      "eq": "Etats-Unis%7C%7CUSA%20Am%26eacute%3Brique",
+      "comp": "Pays"
+    }
+  }
+}
