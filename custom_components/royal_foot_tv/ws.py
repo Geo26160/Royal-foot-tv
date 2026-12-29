@@ -2,8 +2,11 @@
 from __future__ import annotations
 
 import logging
+import time
+import asyncio
 from datetime import datetime, timedelta, timezone
 
+import aiohttp
 import voluptuous as vol
 
 from homeassistant.components import persistent_notification, websocket_api
@@ -71,11 +74,6 @@ async def ws_match(hass, connection, msg) -> None:
     proba = None
     if league_id and msg["need"] == "summary":
         proba = await _estimate(hass, league_id, msg["home"], msg["away"])
-        kickoff = datetime.fromisoformat(msg["kickoff"])
-        # Highlightly n'a rien à plus de 7 jours : inutile de dépenser une requête
-        if proba and kickoff - datetime.now(timezone.utc) > timedelta(days=7):
-            connection.send_result(msg["id"], _fallback(proba))
-            return
     if not key or league_id not in hl.NAMES:
         if proba:
             connection.send_result(msg["id"], _fallback(proba))
@@ -85,33 +83,48 @@ async def ws_match(hass, connection, msg) -> None:
     try:
         api = hl.client(hass, key)
         kickoff = datetime.fromisoformat(msg["kickoff"])
-        near = -timedelta(hours=3) < datetime.now(timezone.utc) - kickoff < timedelta(hours=3)
-        if near:
-            found = await api.live(league_id, kickoff, msg["home"], msg["away"])
-        else:
-            found = await api.find(league_id, kickoff, msg["home"], msg["away"], False)
-        if not found:
-            if proba:
-                connection.send_result(msg["id"], _fallback(proba))
-                return
-            connection.send_error(msg["id"], "not_found", "Match introuvable chez Highlightly")
+        need = msg["need"]
+        since = datetime.now(timezone.utc) - kickoff
+        # Match à venir : rien à demander (sauf les compositions, gérées à part)
+        if since < -timedelta(minutes=1) and need != "lineups":
+            connection.send_result(msg["id"], _fallback(proba))
             return
-        lineups = None
-        if msg["need"] != "live":  # le direct tient dans la liste du jour (1 requête)
-            desc = found["state"]["description"]
-            ttl = 86400 if desc in hl.DONE else hl.LIVE_TTL if desc in hl.LIVE else 1800
-            detail = await api.get(f"/matches/{found['id']}", ttl)
-            found = detail[0] if isinstance(detail, list) else detail
-        if msg["need"] == "lineups":
-            lineups = await api.get(f"/lineups/{found['id']}", 900 if near else 86400)
+        if need == "lineups" and since < -timedelta(minutes=30):
+            connection.send_result(msg["id"], _fallback(proba))
+            return
+        record = f"fiche|{league_id}|{kickoff.astimezone(timezone.utc).date()}|{hl.plain(msg['home'])}|{hl.plain(msg['away'])}"
+        saved = await api.archived(record)
+        # fiche d'un match terminé, relevée 4 h après le coup d'envoi : définitive
+        final = bool(saved) and saved[0] >= (kickoff + timedelta(hours=4)).timestamp()
+        found = saved[1] if saved and (final or (time.time() - saved[0] < 1800 and since > timedelta(hours=3))) else None
+        if not found:
+            if timedelta(0) <= since < timedelta(hours=3):
+                found = await api.live(league_id, kickoff, msg["home"], msg["away"])
+            else:
+                found = await api.find(league_id, kickoff, msg["home"], msg["away"], False)
+            if not found:
+                if proba:
+                    connection.send_result(msg["id"], _fallback(proba))
+                    return
+                connection.send_error(msg["id"], "not_found", "Match introuvable chez Highlightly")
+                return
+            # le direct et les compositions d'avant-match tiennent dans la liste du jour
+            if need != "live" and since >= timedelta(0):
+                desc = found["state"]["description"]
+                ttl = 86400 if desc in hl.DONE else hl.LIVE_TTL if desc in hl.LIVE else 1800
+                try:
+                    detail = await api.get(f"/matches/{found['id']}", ttl)
+                    found = detail[0] if isinstance(detail, list) else detail
+                    if found["state"]["description"] in hl.DONE:
+                        keep = ("id", "homeTeam", "awayTeam", "state", "events", "statistics")
+                        await api.archive(record, {k: found.get(k) for k in keep})
+                except (aiohttp.ClientError, asyncio.TimeoutError, ValueError):
+                    if need != "lineups":  # les compositions restent affichables
+                        raise
+        lineups = await api.lineups(found["id"], kickoff) if need == "lineups" else None
         result = hl.summary(found, lineups)
-        real = result["probabilities"]
-        # En coupe, on écarte une prévision qui donne favori le club de division inférieure
-        upset = bool(league_id == "coupe_de_france" and real and proba
-                     and (real["home"] - real["away"]) * (proba["home"] - proba["away"]) < 0
-                     and abs(proba["home"] - proba["away"]) > 20)
-        if (not real or upset) and result["live"]["state"] == "pre":
-            result["probabilities"] = proba
+        # Probabilités : uniquement notre estimation locale
+        result["probabilities"] = proba
         connection.send_result(msg["id"], result)
     except Exception as err:  # noqa: BLE001
         _LOGGER.warning("Highlightly : %s", err)

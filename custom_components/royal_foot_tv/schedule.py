@@ -112,14 +112,19 @@ async def _hl_venue(client, event: dict) -> str:
     match_id = event.get("hl_id")
     if not client or not match_id or (client.remaining is not None and client.remaining <= HL_RESERVE):
         return ""
+    if await client.venue_unknown(match_id):
+        return ""
     try:
         detail = await client.get(f"/matches/{match_id}", 86400)
         detail = detail[0] if isinstance(detail, list) else detail
         venue = (detail or {}).get("venue") or {}
         name, city = venue.get("name") or "", venue.get("city") or ""
+        if not name:
+            client.remember(f"_novenue|{match_id}", True)
         return f"{name} ({city})" if name and city and city not in name else name
     except Exception as err:  # noqa: BLE001
         _LOGGER.debug("Lieu Highlightly indisponible : %s", err)
+        client.remember(f"_novenue|{match_id}", True)
         return ""
 
 

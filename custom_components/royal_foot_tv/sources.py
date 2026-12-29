@@ -521,11 +521,17 @@ class PublicSource:
                 try:
                     kickoff = datetime.fromisoformat(e["date"].replace("Z", "+00:00"))
                     away = comp["competitors"][1]["team"]["displayName"]
-                    found = await self.hl.find(self.league_id, kickoff, club_name, away, False)
-                    if found:
-                        detail = await self.hl.get(f"/matches/{found['id']}", 86400)
-                        detail = detail[0] if isinstance(detail, list) else detail
-                        name, source = (detail.get("venue") or {}).get("name"), "highlightly"
+                    record = f"lieu|{self.league_id}|{kickoff.date()}|{hl.plain(club_name)}|{hl.plain(away)}"
+                    saved = await self.hl.archived(record)
+                    if saved and (saved[1] or time.time() - saved[0] < 86400):
+                        name, source = saved[1], "highlightly"
+                    else:
+                        found = await self.hl.find(self.league_id, kickoff, club_name, away, False)
+                        if found:
+                            detail = await self.hl.get(f"/matches/{found['id']}", 86400)
+                            detail = detail[0] if isinstance(detail, list) else detail
+                            name, source = (detail.get("venue") or {}).get("name"), "highlightly"
+                        await self.hl.archive(record, name or "")
                 except Exception as err:  # noqa: BLE001
                     _LOGGER.debug("Stade Highlightly indisponible : %s", err)
             if not name and not away_ground and e in upcoming:

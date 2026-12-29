@@ -22,6 +22,7 @@ LIVE_TTL = 290  # direct : une requête toutes les 5 minutes
 HALF_TIME_TTL = 600  # mi-temps : rien ne change
 DAY = 86400
 STARTUP_GRACE = 900  # après un redémarrage : 15 min sur le cache seul (hors direct)
+KEEP_ARCHIVE = 330 * DAY  # fiches, compositions et lieux : toute la saison
 KEEP_LONG = 30 * DAY  # calendriers et compétitions gardés en secours
 
 # compétition : (pays, noms possibles de la ligue)
@@ -111,6 +112,8 @@ class Client:
         self.key_id = digest
         self._store = Store(hass, 1, f"royal_foot_tv.highlightly_{digest}")
         self._cache: dict | None = None
+        self._archive_store = Store(hass, 1, "royal_foot_tv.archive")
+        self._archive: dict | None = None
         self._pace: dict[str, str] = {}
         self._locks: dict[str, asyncio.Lock] = {}
         self._started = time.monotonic()  # un client est créé une fois par démarrage
@@ -127,6 +130,21 @@ class Client:
                 saved = data.get("_quota")
                 if saved and saved[1]["day"] == str(datetime.now(timezone.utc).date()):
                     self._day, self.remaining = datetime.now(timezone.utc).date(), saved[1]["n"]
+
+    async def archived(self, key: str):
+        """(date d'enregistrement, donnée) ou None. Ne coûte aucune requête."""
+        if self._archive is None:
+            data = await self._archive_store.async_load() or {}
+            if self._archive is None:
+                self._archive = data
+        return self._archive.get(key)
+
+    async def archive(self, key: str, value) -> None:
+        await self.archived(key)
+        now = time.time()
+        self._archive = {k: v for k, v in self._archive.items() if now - v[0] < KEEP_ARCHIVE}
+        self._archive[key] = [now, value]
+        self._archive_store.async_delay_save(lambda: self._archive, 10)
 
     def usage(self) -> dict:
         """Requêtes envoyées aujourd'hui, par usage."""
@@ -198,6 +216,41 @@ class Client:
         self._cache[key] = [time.time(), data]
         self._store.async_delay_save(lambda: self._cache, 5)
         return data
+
+    async def lineups(self, match_id, kickoff: datetime) -> dict | None:
+        """Compositions gardées en cache ; demandées seulement à l'ouverture de l'onglet."""
+        await self._load()
+        path = f"/lineups/{match_id}"
+        saved = await self.archived(f"compos|{match_id}")
+        if saved:
+            return saved[1]
+        hit = self._cache.get(f"{path}?[]")
+        until = kickoff - datetime.now(timezone.utc)
+        # compositions complètes relevées après le coup d'envoi : elles ne changent plus
+        if hit and hit[0] >= kickoff.timestamp() and full_lineups(hit[1]):
+            await self.archive(f"compos|{match_id}", hit[1])
+            return hit[1]
+        # publiées environ 15 min avant : aucune demande plus de 30 min à l'avance
+        if until > timedelta(minutes=30):
+            return hit[1] if hit else None
+        try:
+            ttl = DAY
+            if until > -timedelta(hours=3):  # pas encore publiées : nouvel essai après 5 min
+                ttl = 600 if hit and full_lineups(hit[1]) else 290
+            data = await self.get(path, ttl)
+            if until <= timedelta(0) and full_lineups(data):
+                await self.archive(f"compos|{match_id}", data)
+            return data
+        except (aiohttp.ClientError, asyncio.TimeoutError, ValueError):
+            if hit:
+                return hit[1]
+            raise
+
+    async def venue_unknown(self, match_id) -> bool:
+        """Lieu déjà cherché sans succès depuis moins de 24 h."""
+        await self._load()
+        hit = self._cache.get(f"_novenue|{match_id}")
+        return bool(hit) and time.time() - hit[0] < DAY
 
     async def league(self, league_id: str) -> dict:
         country, names = NAMES[league_id]
@@ -322,6 +375,12 @@ def client(hass, key: str) -> Client:
     if key not in clients:
         clients[key] = Client(hass, key)
     return clients[key]
+
+
+def full_lineups(data) -> bool:
+    """Les deux onze de départ sont connus."""
+    return all(sum(len(row) for row in ((data or {}).get(side) or {}).get("initialLineup") or []) >= 11
+               for side in ("homeTeam", "awayTeam"))
 
 
 def summary(match: dict, lineups: dict | None) -> dict:

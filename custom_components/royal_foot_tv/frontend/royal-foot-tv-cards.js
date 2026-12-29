@@ -11,7 +11,7 @@
  *  - custom:royal-foot-tv-leaders-card     (entité « Buteurs et passeurs »)
  */
 
-const RF_VERSION = "2.0.0";
+const RF_VERSION = "2.0.1";
 
 // ---------------------------------------------------------------- Traductions
 const RF_TEXT = {
@@ -1008,8 +1008,8 @@ function rfLineupHtml(data, a, fr) {
   const home = rosters.find((r) => r.homeAway === "home");
   const away = rosters.find((r) => r.homeAway === "away");
   if (![home, away].every((r) => r?.roster?.some((p) => p.starter))) {
-    return `<div class="wait">${fr ? "Compositions pas encore disponibles.<br>Elles sont publiées environ 1 h avant le coup d'envoi."
-      : "Lineups not available yet.<br>They are usually published about 1 h before kick-off."}</div>`;
+    return `<div class="wait">${fr ? "Compositions pas encore disponibles.<br>Elles sont publiées environ 15 min avant le coup d'envoi."
+      : "Lineups not available yet.<br>They are usually published about 15 min before kick-off."}</div>`;
   }
   const half = (team, name, logo, top, level) => {
     // équipe du haut : elle attaque vers le bas, sa droite est à notre gauche
@@ -1200,7 +1200,7 @@ function rfFormPopup(a, t, theme, withStats) {
     if (tab === "stats") rfLoadStats(root.querySelector('[data-panel="stats"]'), a, fr);
   };
   root.querySelectorAll("[data-tab]").forEach((b) => (b.onclick = () => show(b.dataset.tab)));
-  show(a.match_state === "in" ? "lineups" : "form");
+  show("form");
   root.querySelector(".back").onclick = (e) => { if (e.target.className === "back") close(); };
   // Empêche swipe_nav de changer de vue pendant le défilement du popup
   ["touchstart", "touchmove", "touchend"].forEach((n) => host.addEventListener(n, (e) => e.stopPropagation()));
