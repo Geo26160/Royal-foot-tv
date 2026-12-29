@@ -15,7 +15,6 @@
     "file_upload"
   ],
   "documentation": "https://github.com/Geo26160/Royal-foot-tv",
-  "homeassistant": "2024.1.0",
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/Geo26160/Royal-foot-tv/issues",
   "requirements": [],
