@@ -1,48 +1,56 @@
 # Royal Foot TV
 
-Suivez votre club préféré dans Home Assistant : prochain match, résultats, classement, buteurs, compositions, statistiques et probabilités de victoire.
-Avec des cartes prêtes à l'emploi pour vos tableaux de bord.
+**Suivez votre club préféré dans Home Assistant.**  
+Prochain match, résultats, classement, buteurs, compositions, statistiques et probabilités de victoire — avec des cartes prêtes à l’emploi pour vos tableaux de bord.
+
+<p align="center">
+  <img src="docs/images/hero.jpg" alt="Royal Foot TV – Stade de nuit" width="800">
+</p>
 
 **Version 2.0.0**
 
+---
+
 ## Aperçu des cartes
 
-Les exemples ci-dessous montrent la Ligue 1, avec Lyon comme équipe favorite.
+Exemples avec la **Ligue 1** et **Lyon** comme équipe favorite.
 
-### Classement et prochain match
+### Classement & prochain match
 
 | Classement | Prochain match |
-|:---:|:---:|
-| <img src="docs/images/classement.jpg" width="300"> | <img src="docs/images/prochain-match.jpg" width="300"> |
-| Points, victoires, nuls, défaites et différence de buts. Votre équipe est mise en évidence. | Heure, chaîne TV, stade, compte à rebours et probabilité de victoire. |
+|:----------:|:--------------:|
+| <img src="docs/images/classement.jpg" width="320"> | <img src="docs/images/prochain-match.jpg" width="320"> |
+| Points, victoires, nuls, défaites et différence de buts.<br>Votre équipe est mise en évidence. | Heure, chaîne TV, stade, compte à rebours et probabilité de victoire. |
 
-### Journée et résultats
+### Journée & résultats
 
 | Journée | Match terminé |
-|:---:|:---:|
-| <img src="docs/images/journee.jpg" width="300"> | <img src="docs/images/dernier-match.jpg" width="300"> |
-| Tous les matchs d'une journée. Les flèches permettent de parcourir la saison. | Score final et buteurs avec la minute de chaque but. |
+|:-------:|:-------------:|
+| <img src="docs/images/journee.jpg" width="320"> | <img src="docs/images/dernier-match.jpg" width="320"> |
+| Tous les matchs d’une journée.<br>Les flèches permettent de parcourir la saison. | Score final et buteurs avec la minute de chaque but. |
 
-### Meilleurs buteurs et passeurs
+### Meilleurs buteurs & passeurs
 
 | Buteurs | Passeurs |
-|:---:|:---:|
-| <img src="docs/images/buteurs.jpg" width="300"> | <img src="docs/images/passeurs.jpg" width="300"> |
+|:-------:|:--------:|
+| <img src="docs/images/buteurs.jpg" width="320"> | <img src="docs/images/passeurs.jpg" width="320"> |
 | Les 10 meilleurs buteurs de la compétition. | Les 10 meilleurs passeurs décisifs. |
 
-### Le détail d'un match
+### Détail d’un match
 
 | Forme | Compositions | Remplaçants |
-|:---:|:---:|:---:|
-| <img src="docs/images/forme.jpg" width="220"> | <img src="docs/images/compositions.jpg" width="220"> | <img src="docs/images/banc.jpg" width="220"> |
+|:-----:|:------------:|:-----------:|
+| <img src="docs/images/forme.jpg" width="240"> | <img src="docs/images/compositions.jpg" width="240"> | <img src="docs/images/banc.jpg" width="240"> |
 | Les 5 derniers matchs de chaque équipe (V, N, D). | Le onze de départ sur le terrain, avec buts, cartons et remplacements. | Le banc de chaque équipe et les joueurs entrés en jeu. |
 
 | Statistiques clés | Attaque | Défense |
-|:---:|:---:|:---:|
-| <img src="docs/images/stats-cles.jpg" width="220"> | <img src="docs/images/stats-attaque.jpg" width="220"> | <img src="docs/images/stats-defense.jpg" width="220"> |
+|:-----------------:|:-------:|:-------:|
+| <img src="docs/images/stats-cles.jpg" width="240"> | <img src="docs/images/stats-attaque.jpg" width="240"> | <img src="docs/images/stats-defense.jpg" width="240"> |
 | Tirs, possession, passes, fautes, cartons et corners. | Tirs contrés et centres. | Arrêts, tacles, interceptions et dégagements. |
 
-D'autres cartes sont disponibles : **Forme**, **Statistiques du match** et **Mes équipes** (toutes vos équipes favorites réunies).
+D’autres cartes sont disponibles : **Forme**, **Statistiques du match** et **Mes équipes** (toutes vos équipes favorites réunies).
+
+---
 
 ## Installation
 
@@ -57,6 +65,8 @@ D'autres cartes sont disponibles : **Forme**, **Statistiques du match** et **Mes
 
 Copiez le dossier `custom_components/royal_foot_tv` dans le dossier `config/custom_components` de Home Assistant, puis redémarrez.
 
+---
+
 ## Première configuration
 
 1. Allez dans **Paramètres → Appareils et services → Ajouter une intégration**.
@@ -66,9 +76,14 @@ Copiez le dossier `custom_components/royal_foot_tv` dans le dossier `config/cust
 
 Recommencez pour chaque compétition à suivre.
 
+---
+
 ## Ajouter les cartes
 
-Sur votre tableau de bord : **Modifier → Ajouter une carte**, cherchez **Royal Foot TV**, puis choisissez la carte et le capteur de votre compétition. Si les cartes n'apparaissent pas, rechargez la page ou videz le cache de l'application.
+Sur votre tableau de bord : **Modifier → Ajouter une carte**, cherchez **Royal Foot TV**, puis choisissez la carte et le capteur de votre compétition.  
+Si les cartes n’apparaissent pas, rechargez la page ou videz le cache de l’application.
+
+---
 
 ## Compétitions et clés gratuites
 
@@ -83,35 +98,47 @@ Sur votre tableau de bord : **Modifier → Ajouter une carte**, cherchez **Royal
 
 Chacun utilise sa propre clé. Sans clé, les résultats peuvent avoir plusieurs semaines de retard. La couverture varie selon la compétition, et les classements des buteurs peuvent se remplir sur plusieurs jours.
 
+---
+
 ## Personnaliser
 
 Dans **Paramètres → Appareils et services → Royal Foot TV → Configurer**, vous pouvez :
 
-- recevoir un rappel avant le match et des notifications (coup d'envoi, buts, fin du match) ;
+- recevoir un rappel avant le match et des notifications (coup d’envoi, buts, fin du match) ;
 - faire réagir vos lampes aux couleurs de votre équipe ;
 - corriger un horaire ou un stade erroné.
 
 ### Écussons des clubs
 
-Aucun logo n'est fourni : les cartes affichent les initiales. Pour ajouter vos propres images, dont vous devez avoir le droit d'usage :
+Aucun logo n’est fourni : les cartes affichent les initiales. Pour ajouter vos propres images, dont vous devez avoir le droit d’usage :
 
-1. Nommez chaque fichier comme le club (`lyon.png`, `saint-etienne.svg`), et regroupez-les dans un zip s'il y en a plusieurs.
-2. Ajoutez l'intégration Royal Foot TV en choisissant **Gestion générale**.
+1. Nommez chaque fichier comme le club (`lyon.png`, `saint-etienne.svg`), et regroupez-les dans un zip s’il y en a plusieurs.
+2. Ajoutez l’intégration Royal Foot TV en choisissant **Gestion générale**.
 3. Ouvrez **Configurer → Gérer les écussons** et choisissez le fichier.
+
+---
 
 ## Sources et crédits
 
-- [openfootball](https://github.com/openfootball/football.json) (CC0).
-- Football data provided by the Football-Data.org API.
-- [OpenLigaDB](https://www.openligadb.de) (licence ODbL), TheSportsDB, [Wikidata](https://www.wikidata.org/) (CC0).
-- Wikipédia (texte sous licence [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.fr)).
-- Portraits des joueurs : Wikimedia Commons, avec leurs auteurs et licences.
-- Chaînes TV : footao.tv, désactivé par défaut. Vérifiez les conditions du site avant de l'activer.
+**Royal Foot TV** a été créé par [Geo26160](https://github.com/Geo26160).
+
+Il s’appuie sur les excellentes bases de [ligue_foot](https://github.com/skyrotter/ligue_foot) (skyrotter) et de [hass-footao](https://github.com/developpeurbox/hass-footao) (DomoBox), et les étend largement : multi-compétitions, cartes riches, compositions, statistiques détaillées, notifications, réactions lumineuses, gestion des écussons, etc.
+
+**Sources de données :**
+- [openfootball](https://github.com/openfootball/football.json) (CC0)
+- Football data provided by the Football-Data.org API
+- [OpenLigaDB](https://www.openligadb.de) (licence ODbL), TheSportsDB, [Wikidata](https://www.wikidata.org/) (CC0)
+- Wikipédia (texte sous licence [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.fr))
+- Portraits des joueurs : Wikimedia Commons, avec leurs auteurs et licences
+- Chaînes TV : footao.tv, désactivé par défaut. Vérifiez les conditions du site avant de l’activer.
 
 Le classement est calculé à partir des résultats : les retraits de points et départages officiels ne sont pas pris en compte.
 
-Royal Foot TV est issu de [ligue_foot](https://github.com/skyrotter/ligue_foot) (skyrotter) et de [hass-footao](https://github.com/developpeurbox/hass-footao) (DomoBox). Créé par [Geo26160](https://github.com/Geo26160), développé avec l'aide de Claude (Anthropic).
+Développé avec l’aide de Claude (Anthropic).
+
+---
 
 ## Licence
 
-MIT, voir [LICENSE](LICENSE). La licence ne couvre que le code.
+MIT, voir [LICENSE](LICENSE).  
+La licence ne couvre que le code.
