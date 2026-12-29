@@ -1,0 +1,133 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Royal Foot TV",
+        "description": "Choisis une action.",
+        "menu_options": {
+          "competition": "Ajouter une compétition",
+          "management": "Gestion générale (écussons)"
+        }
+      },
+      "team": {
+        "title": "Royal Foot TV — Choix de l'équipe",
+        "description": "Sélectionne ton équipe favorite, ou « Ignorer » pour suivre seulement la compétition.",
+        "data": {
+          "team_id": "Équipe"
+        }
+      },
+      "management": {
+        "title": "Royal Foot TV — Gestion générale",
+        "description": "Une configuration unique pour importer les écussons de toutes les équipes et compétitions."
+      },
+      "competition": {
+        "title": "Royal Foot TV — Choix de la ligue",
+        "description": "Sélectionne la compétition à suivre.",
+        "data": {
+          "league": "Ligue",
+          "api_key": "Clé football-data.org (facultative)",
+          "footao": "Chaînes TV footao.tv (désactivé par défaut)",
+          "highlightly_key": "Clé Highlightly (facultative)"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Source indisponible pour cette compétition (une clé football-data.org peut être nécessaire)."
+    },
+    "abort": {
+      "already_configured": "Cette équipe est déjà configurée.",
+      "management_already_configured": "La gestion générale de Royal Foot TV est déjà configurée."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Royal Foot TV",
+        "menu_options": {
+          "settings": "Rappels, notifications et lumières",
+          "match": "Corriger un horaire ou un stade",
+          "logos": "Gérer les écussons"
+        }
+      },
+      "settings": {
+        "title": "Rappels, notifications et lumières",
+        "description": "Rappel et notifications sont désactivés tant qu'aucun service de notification n'est choisi. Le texte du rappel accepte les variables home, away, time, minutes, venue et league, à écrire entre accolades. La plage de silence ne concerne que les notifications de coup d'envoi, de but et de fin de match.",
+        "data": {
+          "notify_service": "Service de notification",
+          "reminder_minutes": "Rappel avant le coup d'envoi (minutes)",
+          "message": "Texte du message",
+          "notify_kickoff": "Notifier au coup d'envoi",
+          "notify_goal": "Notifier à chaque but",
+          "notify_match_end": "Notifier à la fin du match",
+          "silence_start": "Début de la plage de silence (notifications d'événements)",
+          "silence_end": "Fin de la plage de silence",
+          "lights": "Lampes (Philips Hue, Ambilight, ...)",
+          "light_kickoff": "Couleurs de l'équipe au coup d'envoi",
+          "light_goal": "Flash quand ton équipe marque",
+          "light_prematch": "Ambiance avant le match (minutes, 0 = désactivé)",
+          "light_restore": "Rétablir les lampes à la fin du match"
+        }
+      },
+      "logos": {
+        "title": "Gestion des écussons",
+        "description": "L'intégration ne fournit aucun écusson : elle affiche les initiales. Pour les images : 1) télécharge-les toi-même et vérifie que tu as le droit de les utiliser ; 2) nomme chaque fichier comme le club (lyon.png) ou regroupe-les dans un zip ; 3) choisis le fichier ci-dessous. Pour une image seule, indique le club.",
+        "data": {
+          "fichier": "Fichier",
+          "club": "Club (pour une image seule)"
+        }
+      },
+      "match": {
+        "title": "Corriger un match",
+        "description": "À utiliser quand la source n'a pas encore le bon horaire ou le stade.",
+        "data": {
+          "match": "Match",
+          "date": "Date et heure",
+          "stade": "Stade",
+          "supprimer": "Supprimer la correction"
+        }
+      }
+    },
+    "error": {
+      "aucun_logo": "Aucun club reconnu dans ce fichier."
+    },
+    "abort": {
+      "imported": "{count} logo(s) importé(s).",
+      "corrected": "Correction enregistrée.",
+      "aucun_match": "Aucun match à venir."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "next_match": {
+        "name": "Prochain match"
+      },
+      "standings": {
+        "name": "Classement"
+      },
+      "form": {
+        "name": "Forme"
+      },
+      "sync_status": {
+        "name": "Synchronisation",
+        "state": {
+          "ready": "Prêt",
+          "initializing": "Initialisation",
+          "fetching": "Mise à jour",
+          "rate_limited": "Quota dépassé",
+          "provider_unavailable": "Source indisponible"
+        }
+      }
+    },
+    "binary_sensor": {
+      "match_live": {
+        "name": "Match en cours"
+      },
+      "match_today": {
+        "name": "Match aujourd'hui"
+      },
+      "match_tomorrow": {
+        "name": "Match demain"
+      }
+    }
+  }
+}

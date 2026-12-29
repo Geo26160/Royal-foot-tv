@@ -1,61 +1,116 @@
-# Royal Foot TV 2.0 (0.7.5, phase de test)
+# Royal Foot TV
 
-Intégration Home Assistant : calendrier, résultats, classement et forme.
+Suivez votre club préféré dans Home Assistant : prochain match, résultats, classement, buteurs, compositions et statistiques, avec des cartes prêtes à l'emploi pour vos tableaux de bord.
 
-## Mise à jour depuis une ancienne version
-Supprime d'abord le dossier `custom_components/royal_foot_tv_2`, copie le nouveau, puis redémarre Home Assistant.
+**Version 2.0.0**
 
-## Sources
-- [openfootball](https://github.com/openfootball/football.json) (domaine public, CC0), sans clé. Peut avoir plusieurs semaines de retard.
-- [football-data.org](https://www.football-data.org) en option, avec **ta propre clé** gratuite (scores différés).
-  Football data provided by the Football-Data.org API.
+## Aperçu des cartes
 
-| Compétition | openfootball | football-data.org |
-|---|---|---|
-| Ligue 1, Premier League, LaLiga, Bundesliga, Serie A, Liga Portugal | oui | oui |
-| Champions League | non | oui |
-| Ligue 2, Coupe de France, Europa League, Conference League, Jupiler Pro | non | non |
+Les exemples ci-dessous montrent la Ligue 1, avec Lyon comme équipe favorite.
 
-Le classement est calculé à partir des résultats (3 points, différence de buts, buts marqués) :
-les retraits de points et départages officiels ne sont pas pris en compte.
+### Classement et prochain match
 
-Les chaînes TV (footao.tv) sont désactivées par défaut : vérifie les conditions du site avant de les activer.
+| Classement | Prochain match |
+|:---:|:---:|
+| <img src="docs/images/classement.jpg" width="300"> | <img src="docs/images/prochain-match.jpg" width="300"> |
+| Points, victoires, nuls, défaites et différence de buts. Votre équipe est mise en évidence. | Heure, chaîne TV, stade, compte à rebours et probabilité de victoire. |
 
-## Highlightly
-Avec ta clé gratuite (100 requêtes/jour) : Ligue 2, Coupe de France, Europa League, Conference League et
-Jupiler Pro (selon couverture), direct de l'équipe suivie et du match sélectionné, buteurs du match,
-compositions, statistiques et tendance. Action `royal_foot_tv_2.diagnostic` pour vérifier la couverture.
-Buteurs et passeurs de la saison : football-data.org (passeurs limités aux joueurs qui ont marqué).
-Buteurs d'Europa League et de Conference League : OpenLigaDB (https://www.openligadb.de), licence ODbL.
+### Journée et résultats
 
-## Écussons des clubs
-**Aucun logo de club n'est fourni ni téléchargé.** Par défaut, les cartes affichent les initiales.
+| Journée | Match terminé |
+|:---:|:---:|
+| <img src="docs/images/journee.jpg" width="300"> | <img src="docs/images/dernier-match.jpg" width="300"> |
+| Tous les matchs d'une journée. Les flèches permettent de parcourir la saison. | Score final et buteurs avec la minute de chaque but. |
 
-Pour afficher de vrais écussons chez toi :
-1. Télécharge des images (png, svg, webp, jpg) depuis la source de ton choix, et vérifie ses conditions d'utilisation.
-2. Nomme chaque fichier comme le club (`lyon.png`, `saint-etienne.svg`). Plusieurs images : regroupe-les dans un zip (sur iPhone : app Fichiers, sélectionner, « Compresser »).
-3. Dans Home Assistant : Paramètres → Appareils et services → Royal Foot TV 2 → Gestion générale → Configurer → Gérer les écussons.
-4. Choisis le fichier. Pour une image seule, indique le nom du club.
+### Meilleurs buteurs et passeurs
 
-Les images restent dans `/config/www/royal_foot_tv_2/logos/`. Dans l'éditeur de chaque carte, « Écussons » bascule entre images et initiales.
+| Buteurs | Passeurs |
+|:---:|:---:|
+| <img src="docs/images/buteurs.jpg" width="300"> | <img src="docs/images/passeurs.jpg" width="300"> |
+| Les 10 meilleurs buteurs de la compétition. | Les 10 meilleurs passeurs décisifs. |
 
-## Portraits des joueurs
-Images libres de Wikimedia Commons, chargées à l'exécution avec leurs crédits.
+### Le détail d'un match
 
-## Horaire ou stade faux
-Gestion générale → Configurer → Corriger un horaire ou un stade.
+| Forme | Compositions | Remplaçants |
+|:---:|:---:|:---:|
+| <img src="docs/images/forme.jpg" width="220"> | <img src="docs/images/compositions.jpg" width="220"> | <img src="docs/images/banc.jpg" width="220"> |
+| Les 5 derniers matchs de chaque équipe (V, N, D). | Le onze de départ sur le terrain, avec buts, cartons et remplacements. | Le banc de chaque équipe et les joueurs entrés en jeu. |
 
-Coupe de France : horaires complétés par footao (si activé, matchs télévisés) puis TheSportsDB ; stade par TheSportsDB.
+| Statistiques clés | Attaque | Défense |
+|:---:|:---:|:---:|
+| <img src="docs/images/stats-cles.jpg" width="220"> | <img src="docs/images/stats-attaque.jpg" width="220"> | <img src="docs/images/stats-defense.jpg" width="220"> |
+| Tirs, possession, passes, fautes, cartons et corners. | Tirs contrés et centres. | Arrêts, tacles, interceptions et dégagements. |
 
-## Sources des dates, heures et lieux
+D'autres cartes sont disponibles : **Forme**, **Statistiques du match** et **Mes équipes** (toutes vos équipes favorites réunies).
 
-- Wikipédia (texte sous licence [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.fr)) : [Coupe de France](https://fr.wikipedia.org/wiki/Coupe_de_France_de_football_2026-2027).
-- [Wikidata](https://www.wikidata.org/) (CC0) : stade habituel des clubs.
+## Installation
 
-## Origine et crédits
-Royal Foot TV est issu de [ligue_foot](https://github.com/skyrotter/ligue_foot) (skyrotter) et de
-[hass-footao](https://github.com/developpeurbox/hass-footao) (DomoBox).
-Créé par [Geo26160](https://github.com/Geo26160), développé avec l'aide de Claude (Anthropic).
+### Avec HACS (recommandé)
+
+1. Ouvrez **HACS**, puis le menu **⋮** → **Dépôts personnalisés**.
+2. Collez `https://github.com/Geo26160/Royal-foot-tv` et choisissez la catégorie **Intégration**.
+3. Recherchez **Royal Foot TV** et téléchargez-la.
+4. Redémarrez Home Assistant.
+
+### À la main
+
+Copiez le dossier `custom_components/royal_foot_tv` dans le dossier `config/custom_components` de Home Assistant, puis redémarrez.
+
+## Première configuration
+
+1. Allez dans **Paramètres → Appareils et services → Ajouter une intégration**.
+2. Cherchez **Royal Foot TV**, puis choisissez **Ajouter une compétition**.
+3. Sélectionnez la compétition, ajoutez vos clés si vous en avez (voir ci-dessous) et activez les chaînes TV si vous les souhaitez.
+4. Choisissez votre équipe favorite, ou **Ignorer** pour suivre seulement la compétition.
+
+Recommencez pour chaque compétition à suivre.
+
+## Ajouter les cartes
+
+Sur votre tableau de bord : **Modifier → Ajouter une carte**, cherchez **Royal Foot TV**, puis choisissez la carte et le capteur de votre compétition. Si les cartes n'apparaissent pas, rechargez la page ou videz le cache de l'application.
+
+## Compétitions et clés gratuites
+
+| Compétition | Sans clé | Clé nécessaire |
+|---|:---:|---|
+| Ligue 1, Premier League, LaLiga, Bundesliga, Serie A, Liga Portugal | oui | aucune |
+| Champions League | non | football-data.org ou Highlightly |
+| Ligue 2, Coupe de France, Europa League, Conference League, Jupiler Pro League | non | Highlightly |
+
+- [football-data.org](https://www.football-data.org) : scores différés et buteurs de la saison.
+- [Highlightly](https://highlightly.net) (100 requêtes par jour) : direct, compositions, statistiques et buteurs des matchs.
+
+Chacun utilise sa propre clé. Sans clé, les résultats peuvent avoir plusieurs semaines de retard. La couverture varie selon la compétition, et les classements des buteurs peuvent se remplir sur plusieurs jours.
+
+## Personnaliser
+
+Dans **Paramètres → Appareils et services → Royal Foot TV → Configurer**, vous pouvez :
+
+- recevoir un rappel avant le match et des notifications (coup d'envoi, buts, fin du match) ;
+- faire réagir vos lampes aux couleurs de votre équipe ;
+- corriger un horaire ou un stade erroné.
+
+### Écussons des clubs
+
+Aucun logo n'est fourni : les cartes affichent les initiales. Pour ajouter vos propres images, dont vous devez avoir le droit d'usage :
+
+1. Nommez chaque fichier comme le club (`lyon.png`, `saint-etienne.svg`), et regroupez-les dans un zip s'il y en a plusieurs.
+2. Ajoutez l'intégration Royal Foot TV en choisissant **Gestion générale**.
+3. Ouvrez **Configurer → Gérer les écussons** et choisissez le fichier.
+
+## Sources et crédits
+
+- [openfootball](https://github.com/openfootball/football.json) (CC0).
+- Football data provided by the Football-Data.org API.
+- [OpenLigaDB](https://www.openligadb.de) (licence ODbL), TheSportsDB, [Wikidata](https://www.wikidata.org/) (CC0).
+- Wikipédia (texte sous licence [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.fr)).
+- Portraits des joueurs : Wikimedia Commons, avec leurs auteurs et licences.
+- Chaînes TV : footao.tv, désactivé par défaut. Vérifiez les conditions du site avant de l'activer.
+
+Le classement est calculé à partir des résultats : les retraits de points et départages officiels ne sont pas pris en compte.
+
+Royal Foot TV est issu de [ligue_foot](https://github.com/skyrotter/ligue_foot) (skyrotter) et de [hass-footao](https://github.com/developpeurbox/hass-footao) (DomoBox). Créé par [Geo26160](https://github.com/Geo26160), développé avec l'aide de Claude (Anthropic).
 
 ## Licence
+
 MIT, voir [LICENSE](LICENSE). La licence ne couvre que le code.

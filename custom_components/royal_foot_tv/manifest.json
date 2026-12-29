@@ -1,0 +1,23 @@
+{
+  "domain": "royal_foot_tv",
+  "name": "Royal Foot TV",
+  "after_dependencies": [
+    "light",
+    "scene"
+  ],
+  "codeowners": [
+    "@Geo26160"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "http",
+    "frontend",
+    "file_upload"
+  ],
+  "documentation": "https://github.com/Geo26160/Royal-foot-tv",
+  "homeassistant": "2024.1.0",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/Geo26160/Royal-foot-tv/issues",
+  "requirements": [],
+  "version": "2.0.0"
+}
