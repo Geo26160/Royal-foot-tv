@@ -283,34 +283,136 @@ class PublicSource:
             out.append(event)
         return out
 
-    async def _overlay_live(self, events: list[dict], team_id: str) -> None:
-        """Score et minute de l'équipe suivie, seulement autour de son match."""
+    async def _overlay_live(self, events: list[dict], team_id: str | None = None) -> None:
+        """Direct de l'équipe suivie ; les autres matchs sont seulement « En direct ».
+
+        - autres matchs : « En direct » selon l'heure, sans score ni requête ; à partir de
+          1 h 50, une requête toutes les 10 min par date jusqu'au score final ;
+
+        Le calendrier de base oublie l'état du direct à chaque actualisation : il est donc
+        mémorisé dans le cache Highlightly (conservé après un redémarrage).
+        - match terminé : score final gardé, plus aucune requête ;
+        - tous les matchs commencés à la mi-temps : 10 min entre deux requêtes ;
+        - au-delà de 2 h 45, on continue seulement si le match était en cours (4 h au plus) ;
+        - quota bas : requêtes espacées ; quota atteint : dernier score signalé comme figé.
+        """
         now = datetime.now(timezone.utc)
-        for e in events:
+
+        def _phase(m: dict | None) -> str:
+            desc = ((m or {}).get("state") or {}).get("description")
+            return "post" if desc in hl.DONE else "in" if desc in hl.LIVE else "pre"
+
+        def _live_by_time(e: dict) -> None:
             comp = e["competitions"][0]
-            sides = comp["competitors"]
-            if team_id not in [c["team"]["id"] for c in sides] or e["status"]["type"]["completed"]:
-                continue
-            kickoff = datetime.fromisoformat(e["date"].replace("Z", "+00:00"))
-            if not -120 < (now - kickoff).total_seconds() < 3 * 3600:
-                continue
-            m = await self.hl.live(self.league_id, kickoff, sides[0]["team"]["displayName"],
-                                   sides[1]["team"]["displayName"])
-            if not m:
-                continue
-            desc = m["state"]["description"]
-            phase = "post" if desc in hl.DONE else "in" if desc in hl.LIVE else "pre"
+            e["status"] = comp["status"] = {
+                "type": {"state": "in", "completed": False, "description": "", "name": ""},
+                "displayClock": "",
+            }
+            for c in comp["competitors"]:
+                c.pop("score", None)
+                c.pop("shootoutScore", None)
+
+        def _apply(e: dict, m: dict) -> None:
+            phase = _phase(m)
             if phase == "pre":
-                continue
+                return
+            desc = m["state"]["description"]
             goals, pens = hl.score_of(m)
-            status = {"type": {"state": phase, "completed": phase == "post", "description": desc},
-                      "displayClock": hl.clock_of(m)}
-            e["status"] = comp["status"] = status
-            for i, c in enumerate(sides):
+            comp = e["competitions"][0]
+            e["status"] = comp["status"] = {
+                "type": {"state": phase, "completed": phase == "post",
+                         "description": desc, "name": desc},
+                "displayClock": hl.clock_of(m),
+            }
+            for i, c in enumerate(comp["competitors"]):
                 if goals:
                     c["score"] = str(goals[i])
                 if pens:
                     c["shootoutScore"] = pens[i]
+
+        candidates = []
+        for e in events:
+            if e["status"]["type"].get("completed"):
+                continue
+            kickoff = datetime.fromisoformat(e["date"].replace("Z", "+00:00"))
+            age = (now - kickoff).total_seconds()
+            if not -300 < age < 7 * 86400:
+                continue
+            day = str(kickoff.astimezone(timezone.utc).date())
+            sides = e["competitions"][0]["competitors"]
+            home, away = (c["team"]["displayName"] for c in sides)
+            key = f"{self.league_id}|{day}|{hl.plain(home)}|{hl.plain(away)}"
+            final = await self.hl.recall(f"_final|{key}")
+            if final:
+                _apply(e, final)
+                continue
+            saved = await self.hl.recall(f"_state|{key}") or {}
+            phase = _phase(saved.get("match"))
+            followed = bool(team_id) and any(str(c["team"]["id"]) == team_id for c in sides)
+            if age >= 4 * 3600 or (followed and age >= 2.75 * 3600 and phase != "in"):
+                continue  # le rattrapage des résultats prend le relais
+            desc = ((saved.get("match") or {}).get("state") or {}).get("description")
+            if desc in ("Postponed", "Cancelled", "Abandoned"):
+                continue
+            if followed:
+                if saved:
+                    _apply(e, saved["match"])
+            elif age >= 0:
+                _live_by_time(e)
+            candidates.append({"event": e, "day": day, "home": home, "away": away,
+                               "key": key, "age": age, "saved": saved, "followed": followed})
+        if not candidates:
+            return
+
+        mine = [c for c in candidates if c["followed"]]
+        ending = [c for c in candidates if not c["followed"] and c["age"] >= 110 * 60]
+        started = [c for c in mine if c["age"] >= 0]
+        half_time = bool(started) and all(
+            ((c["saved"].get("match") or {}).get("state") or {}).get("description") == "Half time"
+            for c in started)
+        ttl = hl.HALF_TIME_TTL if half_time or not mine else hl.LIVE_TTL
+        remaining = self.hl.remaining
+        # pas plus de 10 min : au-delà, le client traite la donnée comme « hors direct »
+        if remaining is not None and remaining <= 20:
+            ttl = hl.HALF_TIME_TTL
+
+        for day in sorted({c["day"] for c in mine + ending}):
+            try:
+                rows = await self.hl.day(self.league_id, day, ttl)
+                fetched = await self.hl.day_fetched(self.league_id, day)
+            except Exception as err:  # noqa: BLE001
+                _LOGGER.debug("Highlightly day %s : %s", day, err)
+                continue
+            for c in (c for c in candidates if c["day"] == day):
+                for m in rows:
+                    if not (hl.same_team(m.get("homeTeam", {}).get("name", ""), c["home"])
+                            and hl.same_team(m.get("awayTeam", {}).get("name", ""), c["away"])):
+                        continue
+                    phase = _phase(m)
+                    if phase == "post" and hl.score_of(m)[0]:
+                        self.hl.remember(f"_final|{c['key']}", m)
+                        c["saved"] = {}
+                    elif phase != "pre" or (m.get("state") or {}).get("description") in (
+                            "Postponed", "Cancelled", "Abandoned"):
+                        c["saved"] = {"match": m, "at": fetched}
+                        self.hl.remember(f"_state|{c['key']}", c["saved"])
+                    if c["followed"] or phase == "post":
+                        _apply(c["event"], m)
+                    elif (m.get("state") or {}).get("description") in (
+                            "Postponed", "Cancelled", "Abandoned"):
+                        c["event"]["status"] = c["event"]["competitions"][0]["status"] = {
+                            "type": {"state": "pre", "completed": False}}
+                    break
+
+        if not self.hl.paused:
+            return
+        for c in candidates:
+            e = c["event"]
+            if c["age"] < 0 or e["status"]["type"].get("completed"):
+                continue
+            at = c["saved"].get("at")
+            e["live_paused"] = True
+            e["live_data_at"] = datetime.fromtimestamp(at, timezone.utc).isoformat() if at else None
 
     async def leaders(self, season: int) -> dict:
         """Buteurs et passeurs : football-data.org uniquement."""
@@ -438,13 +540,15 @@ class PublicSource:
         await self._add_venues(events, team_id)
         await schedule.apply(self.hass, self.league_id, events, self.hl)
         await corrections.apply(self.hass, self.league_id, events)
-        if self.hl and team_id and self.league_id in hl.NAMES:
+        # Live de toute la journée (1 req / ~5 min grâce au cache), même sans équipe favorite
+        if self.hl and self.league_id in hl.NAMES:
             events = [{**e, "competitions": [{**e["competitions"][0], "competitors": [
                 dict(c) for c in e["competitions"][0]["competitors"]]}]} for e in events]
             try:
-                await self._overlay_live(events, str(team_id))
+                await self._overlay_live(events, str(team_id) if team_id else None)
             except Exception as err:  # noqa: BLE001
                 _LOGGER.warning("Direct Highlightly indisponible : %s", err)
+        self.live_paused = any(e.get("live_paused") for e in events)
         return standings(events), events
 
     async def teams(self) -> list[dict]:

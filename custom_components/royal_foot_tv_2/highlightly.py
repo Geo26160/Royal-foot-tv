@@ -208,6 +208,28 @@ class Client:
                     return item
         raise aiohttp.ClientError(f"Compétition introuvable chez Highlightly : {names[0]}")
 
+    async def recall(self, key: str):
+        await self._load()
+        hit = self._cache.get(key)
+        return hit[1] if hit else None
+
+    def remember(self, key: str, value) -> None:
+        self._cache[key] = [time.time(), value]
+        self._store.async_delay_save(lambda: self._cache, 5)
+
+    @property
+    def paused(self) -> bool:
+        """Quota du jour atteint : plus aucune requête jusqu'à minuit UTC."""
+        return (self._day == datetime.now(timezone.utc).date()
+                and self.remaining is not None and self.remaining <= RESERVE)
+
+    async def day_fetched(self, league_id: str, date: str) -> float | None:
+        """Heure à laquelle la liste du jour en cache a été reçue."""
+        league = await self.league(league_id)
+        params = {"leagueId": str(league["id"]), "date": date}
+        hit = self._cache.get(f"/matches?{sorted(params.items())}")
+        return hit[0] if hit else None
+
     async def day(self, league_id: str, date: str, ttl: int) -> list[dict]:
         league = await self.league(league_id)
         data = await self.get("/matches", ttl, {"leagueId": str(league["id"]), "date": date})

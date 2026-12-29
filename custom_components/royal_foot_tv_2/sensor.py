@@ -39,6 +39,8 @@ def compact(m: dict, tv_info: dict[str, Any] | None = None) -> dict:
         "kickoff": m["kickoff"].isoformat(),
         "state": m["state"],
         "clock": m.get("clock"),
+        "live_paused": m.get("live_paused", False),
+        "live_data_at": m.get("live_data_at"),
         "venue": m["venue"],
         "venue_usual": m.get("venue_usual", False),
         "venue_source": m.get("venue_source", ""),
@@ -146,6 +148,8 @@ class RoyalFootBaseSensor(CoordinatorEntity[RoyalFootCoordinator], SensorEntity)
             "league": self._league_name,
             "match_state": match["state"],  # pre / in / post
             "match_clock": match.get("clock"),
+            "live_paused": match.get("live_paused", False),
+            "live_data_at": match.get("live_data_at"),
             "home_team": match["home"]["name"],
             "away_team": match["away"]["name"],
             "home_logo": match["home"]["logo"],
@@ -615,6 +619,15 @@ class RoyalFootSyncStatusSensor(RoyalFootBaseSensor):
     def native_value(self) -> str:
         """Retourne l'état de synchronisation."""
         return self.coordinator.sync_status
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        source = getattr(self.coordinator, "source", None)
+        api = getattr(source, "hl", None)
+        return {
+            "direct_en_pause": getattr(source, "live_paused", False),
+            "requetes_highlightly_restantes": api.remaining if api else None,
+        }
 
 
 class RoyalFootQuotaSensor(SensorEntity):

@@ -167,6 +167,8 @@ def normalize_event(event: dict) -> dict | None:
             "state": RoyalFootCoordinator._event_state(event),  # pre / in / post
             "finished": RoyalFootCoordinator._is_finished(event),
             "clock": _clock_of(event),
+            "live_paused": bool(event.get("live_paused")),
+            "live_data_at": event.get("live_data_at"),
             "stage_text": _stage_text(event),
             "week": (event.get("week") or {}).get("number"),
             "season": _season_of(

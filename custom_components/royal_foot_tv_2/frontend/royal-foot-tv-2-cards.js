@@ -11,7 +11,7 @@
  *  - custom:royal-foot-tv-2-leaders-card     (entité « Buteurs et passeurs »)
  */
 
-const RF_VERSION = "0.1.0";
+const RF_VERSION = "0.7.5";
 
 // ---------------------------------------------------------------- Traductions
 const RF_TEXT = {
@@ -558,13 +558,89 @@ class RoyalFootBase extends HTMLElement {
 
 // ------------------------------------- Match sélectionné (journée → carte match)
 const rfSelStore = { sel: {}, cards: new Set() };
+// Cache live par match (event_id) : évite de perdre le score en changeant de match
+// et limite les appels Highlightly (réutilise 4 min, aligné sur le TTL backend ≈ 5 min)
+const rfLiveCache = {};
+const RF_LIVE_CACHE_MS = 240000;
+// Quota Highlightly atteint : le score affiché date de la dernière réponse reçue
+function rfPaused(paused, at, locale) {
+  if (!paused) return "";
+  const fr = locale.startsWith("fr");
+  const time = at ? new Date(at).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" }) : "";
+  const text = (fr ? "Direct en pause (quota)" : "Live paused (quota)")
+    + (time ? (fr ? " – score à " : " – score at ") + time : "");
+  return `<div class="muted" style="text-align:center">${rfEsc(text)}</div>`;
+}
+
 const rfKey = (a) => String((a && a.league_code) || "").toLowerCase();
+
+function rfApplyLive(a, live) {
+  if (!live || live.state === "pre") return false;
+  Object.assign(a, {
+    match_state: live.state,
+    match_clock: live.clock,
+    home_score: live.goals?.[0],
+    away_score: live.goals?.[1],
+    home_pens: live.pens?.[0],
+    away_pens: live.pens?.[1],
+  });
+  if (a.event_id != null) {
+    rfLiveCache[a.event_id] = {
+      at: Date.now(),
+      match_state: a.match_state,
+      match_clock: a.match_clock,
+      home_score: a.home_score,
+      away_score: a.away_score,
+      home_pens: a.home_pens,
+      away_pens: a.away_pens,
+    };
+  }
+  return true;
+}
+
+function rfRestoreLive(a) {
+  if (a.event_id == null) return false;
+  const hit = rfLiveCache[a.event_id];
+  if (!hit || Date.now() - hit.at > RF_LIVE_CACHE_MS) return false;
+  Object.assign(a, {
+    match_state: hit.match_state,
+    match_clock: hit.match_clock,
+    home_score: hit.home_score,
+    away_score: hit.away_score,
+    home_pens: hit.home_pens,
+    away_pens: hit.away_pens,
+  });
+  return true;
+}
+
+async function rfRefreshLive(a) {
+  const since = Date.now() - new Date(a.kickoff).getTime();
+  if (a.match_state === "post" || since < -60000 || since > 4 * 3600000) return;
+  if (Date.now() - (a._liveAt || 0) < 295000) return;
+  a._liveAt = Date.now();
+  try {
+    const live = (await rfDetail(a, "live")).live;
+    if (rfApplyLive(a, live)) rfSelStore.cards.forEach((c) => c._onSel && c._onSel());
+  } catch (err) { /* nouvel essai au prochain tour */ }
+}
+
 function rfSelect(key, a) {
   if (!key) return;
   // La page garde sa position : aucun défilement vers la carte « Prochain match »
   const any = [...rfSelStore.cards][0];
   if (any) rfKeepScroll(any);
-  if (a) rfSelStore.sel[key] = a; else delete rfSelStore.sel[key];
+  if (a) {
+    // Cache navigateur seulement si la donnée reçue n'a pas déjà un score
+    // (évite d'écraser un score plus récent venu du capteur / backend)
+    const hasScore = a.home_score != null && a.away_score != null
+      && (a.match_state === "in" || a.match_state === "post");
+    if (!hasScore) rfRestoreLive(a);
+    rfSelStore.sel[key] = a;
+    // Refresh en arrière-plan (throttle + cache Highlightly côté HA)
+    rfRefreshLive(a);
+  } else {
+    delete rfSelStore.sel[key];
+  }
   rfSelStore.cards.forEach((c) => c._onSel && c._onSel());
 }
 
@@ -580,21 +656,10 @@ async function rfDetail(a, need) {
     throw new Error(err.message || "indisponible");
   }
 }
-// Direct du match sélectionné dans la carte Journée (toutes les 3 min, autour du match)
+// Direct du match sélectionné dans la carte Journée (vérifié toutes les 30 s, demandé toutes les 5 min)
 setInterval(async () => {
-  for (const a of Object.values(rfSelStore.sel)) {
-    const since = Date.now() - new Date(a.kickoff).getTime();
-    if (a.match_state === "post" || since < -60000 || since > 3 * 3600000) continue;
-    if (Date.now() - (a._liveAt || 0) < 175000 || ![...rfSelStore.cards].some((c) => c.isConnected)) continue;
-    a._liveAt = Date.now();
-    try {
-      const live = (await rfDetail(a, "live")).live;
-      if (!live || live.state === "pre") continue;
-      Object.assign(a, { match_state: live.state, match_clock: live.clock,
-        home_score: live.goals?.[0], away_score: live.goals?.[1], home_pens: live.pens?.[0], away_pens: live.pens?.[1] });
-      rfSelStore.cards.forEach((c) => c._onSel && c._onSel());
-    } catch (err) { /* nouvel essai au prochain tour */ }
-  }
+  if (![...rfSelStore.cards].some((c) => c.isConnected)) return;
+  for (const a of Object.values(rfSelStore.sel)) await rfRefreshLive(a);
 }, 30000);
 
 // Buteurs : { home: [{name, items:[{min, tag}]}], away: [...], tabHome: [noms], tabAway: [noms] }
@@ -1292,7 +1357,7 @@ class RoyalFootNextMatchCard extends RoyalFootBase {
     const started = a.match_state === "in" || a.match_state === "post";
     const g = this._scorers(a, t);
     const mid = started
-      ? `<div class="score">${a.home_score ?? 0} - ${a.away_score ?? 0}</div>${a.match_state === "in" && this._clock(a) ? `<div class="clock">${rfEsc(rfClockLabel(this._clock(a), t === RF_TEXT.fr))}</div>` : ""}${a.match_state === "post" ? rfPens(a.home_pens, a.away_pens) + `<span class="badge-fin">${t.finished}</span>` : ""}${a.match_state === "in" ? `<span class="badge-live">${t.live}</span>` : ""}${this._tvHtml(a)}`
+      ? `${a.home_score == null ? "" : `<div class="score">${a.home_score} - ${a.away_score}</div>`}${a.match_state === "in" && this._clock(a) ? `<div class="clock">${rfEsc(rfClockLabel(this._clock(a), t === RF_TEXT.fr))}</div>` : ""}${a.match_state === "post" ? rfPens(a.home_pens, a.away_pens) + `<span class="badge-fin">${t.finished}</span>` : ""}${a.match_state === "in" ? `<span class="badge-live">${t.live}</span>` : ""}${this._tvHtml(a)}`
       : `<div class="time">${a.time_confirmed === false ? (t === RF_TEXT.fr ? "À confirmer" : "TBC") : this._fmtDate(a.kickoff, { hour: "2-digit", minute: "2-digit" })}</div>${this._tvHtml(a)}`;
     const when = this._fmtDate(a.kickoff, { weekday: "long", day: "numeric", month: "long" });
     return `
@@ -1306,6 +1371,7 @@ class RoyalFootNextMatchCard extends RoyalFootBase {
       <div class="info">
         <div class="when">${rfEsc((a.match_state === "post" ? t.finished + " · " : "") + when)}</div>
         ${a.venue ? `<div class="muted">${rfEsc(a.venue)}${a.venue_usual ? (t === RF_TEXT.fr ? " (stade habituel)" : " (usual ground)") : ""}${a.venue_source === "wikipedia" ? " · Wikipédia (CC BY-SA)" : ""}</div>` : ""}
+        ${rfPaused(a.live_paused && a.match_state !== "post", a.live_data_at, rfLocale(this._hass))}
         ${started || a.time_confirmed === false ? "" : `<div class="count">${this._countdown(a.kickoff, t)}</div>`}
       </div>
       ${this._proba(a, t)}`;
@@ -1481,7 +1547,7 @@ class RoyalFootMatchdayCard extends RoyalFootBase {
       const cur = rfSelStore.sel[key];
       rfSelect(key, cur && cur.event_id === m.id ? null : {
         _sel: true, team: a.league, league: a.league, league_code: a.league_code, event_id: m.id,
-        match_state: m.state, match_clock: m.clock, home_team: m.home, away_team: m.away, home_logo: m.home_logo, away_logo: m.away_logo,
+        match_state: m.state, match_clock: m.clock, live_paused: m.live_paused, live_data_at: m.live_data_at, home_team: m.home, away_team: m.away, home_logo: m.home_logo, away_logo: m.away_logo,
         home_level: m.home_level, away_level: m.away_level, home_score: m.home_score, away_score: m.away_score,
         home_pens: m.home_pens, away_pens: m.away_pens, kickoff: m.kickoff, venue: m.venue, venue_usual: m.venue_usual, venue_source: m.venue_source, time_confirmed: m.time_confirmed,
         home_id: m.home_id, away_id: m.away_id, home_form: m.home_form, away_form: m.away_form, diffuseurs: m.diffuseurs, diffuseurs_texte: m.diffuseurs_texte,
@@ -1530,7 +1596,9 @@ class RoyalFootMatchdayCard extends RoyalFootBase {
       }
       const started = m.state !== "pre";
       const center = started
-        ? `<div class="sc">${m.home_score ?? 0} - ${m.away_score ?? 0}${m.state === "post" ? rfPens(m.home_pens, m.away_pens) : ""}</div>`
+        ? m.state === "in" && m.home_score == null
+          ? `<div class="sc t">${t.live}</div>`
+          : `<div class="sc">${m.home_score ?? 0} - ${m.away_score ?? 0}${m.state === "post" ? rfPens(m.home_pens, m.away_pens) : ""}</div>`
         : `<div class="sc t">${m.time_confirmed === false ? "--:--" : d.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" })}</div>`;
       const clickable = !!this._config.select_entity;
       const selName = this._config.select_team_on_tap ? String((this._sel && this._sel.state) || "").toLowerCase() : "";
@@ -1548,7 +1616,7 @@ class RoyalFootMatchdayCard extends RoyalFootBase {
         ${side("h", m.home, `${rfLvl(m.home_level)}<span>${rfEsc(m.home)}</span>${rfLogo(m.home_logo)}`)}
         ${center}
         ${side("a", m.away, `${rfLogo(m.away_logo)}<span>${rfEsc(m.away)}</span>${rfLvl(m.away_level)}`)}
-      </div>`;
+      </div>${rfPaused(m.live_paused, m.live_data_at, locale)}`;
     }
     return html;
   }
@@ -1913,7 +1981,7 @@ class RoyalFootTeamsCard extends RoyalFootBase {
       if (z.n) {
         const opp = (z.n.at_home ? "vs " : "@ ") + z.n.opponent;
         if (z.live) {
-          sub = t.live + " · " + (z.n.home_score ?? 0) + " - " + (z.n.away_score ?? 0) + " · " + opp;
+          sub = t.live + (z.n.home_score == null ? "" : " · " + z.n.home_score + " - " + z.n.away_score) + " · " + opp;
         } else {
           const when = z.today
             ? z.d.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" })

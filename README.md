@@ -1,4 +1,4 @@
-# Royal Foot TV 2.0 (0.1.0, phase de test)
+# Royal Foot TV 2.0 (0.7.5, phase de test)
 
 Intégration Home Assistant : calendrier, résultats, classement et forme.
 
