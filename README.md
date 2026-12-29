@@ -54,12 +54,23 @@ D’autres cartes sont disponibles : **Forme**, **Statistiques du match** et **M
 
 ## Installation
 
-### Avec HACS (recommandé)
+### En un clic
+
+[![Ouvrir Royal Foot TV dans Home Assistant](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Geo26160&repository=Royal-foot-tv&category=integration)
+
+Touchez le bouton, acceptez l'ajout du dépôt, installez **Royal Foot TV**, puis redémarrez Home Assistant.
+
+### Home Assistant 2026.11 et plus (Marketplace)
+
+1. Ouvrez **Paramètres → Marketplace**, puis **Add from link**.
+2. Collez `https://github.com/Geo26160/Royal-foot-tv` et validez. Une connexion à votre compte GitHub est demandée.
+3. Ouvrez **Royal Foot TV**, installez-la, puis redémarrez Home Assistant.
+
+### Avant 2026.11 (HACS)
 
 1. Ouvrez **HACS**, puis le menu **⋮** → **Dépôts personnalisés**.
 2. Collez `https://github.com/Geo26160/Royal-foot-tv` et choisissez la catégorie **Intégration**.
-3. Recherchez **Royal Foot TV** et téléchargez-la.
-4. Redémarrez Home Assistant.
+3. Recherchez **Royal Foot TV**, téléchargez-la, puis redémarrez Home Assistant.
 
 ### À la main
 
