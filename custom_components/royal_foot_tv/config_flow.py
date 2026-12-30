@@ -299,7 +299,34 @@ class RoyalFootOptionsFlow(OptionsFlow):
         """Menu adapté au type d'entrée."""
         if self.config_entry.data.get("management_only"):
             return self.async_show_menu(step_id="init", menu_options=["logos", "match"])
-        return self.async_show_menu(step_id="init", menu_options=["settings"])
+        return self.async_show_menu(step_id="init", menu_options=["settings", "keys"])
+
+    async def async_step_keys(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Modifie les clés API sans recréer la compétition."""
+        names = ("api_key", "highlightly_key")
+        if user_input is not None:
+            keys = {name: user_input.get(name, "").strip() for name in names}
+            if user_input.get("toutes", False):
+                entries = self.hass.config_entries.async_entries(DOMAIN)
+            else:
+                entries = [self.config_entry]
+            for entry in entries:
+                if not entry.data.get("management_only"):
+                    # l'écouteur de mise à jour recharge la compétition modifiée
+                    self.hass.config_entries.async_update_entry(
+                        entry, data={**entry.data, **keys})
+            return self.async_create_entry(data=dict(self.config_entry.options))
+
+        field = TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD))
+        schema = vol.Schema({
+            **{vol.Optional(name, description={
+                "suggested_value": self.config_entry.data.get(name, "")}): field
+               for name in names},
+            vol.Required("toutes", default=True): BooleanSelector(),
+        })
+        return self.async_show_form(step_id="keys", data_schema=schema)
 
     async def async_step_match(
         self, user_input: dict[str, Any] | None = None

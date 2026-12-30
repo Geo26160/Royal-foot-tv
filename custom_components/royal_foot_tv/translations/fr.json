@@ -46,7 +46,8 @@
         "menu_options": {
           "settings": "Rappels, notifications et lumières",
           "match": "Corriger un horaire ou un stade",
-          "logos": "Gérer les écussons"
+          "logos": "Gérer les écussons",
+          "keys": "Modifier les clés API"
         }
       },
       "settings": {
@@ -84,6 +85,15 @@
           "date": "Date et heure",
           "stade": "Stade",
           "supprimer": "Supprimer la correction"
+        }
+      },
+      "keys": {
+        "title": "Clés API",
+        "description": "Un champ vidé supprime la clé. La compétition est rechargée après validation.",
+        "data": {
+          "api_key": "Clé football-data.org",
+          "highlightly_key": "Clé Highlightly",
+          "toutes": "Appliquer à toutes les compétitions"
         }
       }
     },

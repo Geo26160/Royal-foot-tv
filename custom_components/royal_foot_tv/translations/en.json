@@ -46,7 +46,8 @@
         "menu_options": {
           "settings": "Reminders, notifications and lights",
           "match": "Fix a kickoff time or stadium",
-          "logos": "Manage crests"
+          "logos": "Manage crests",
+          "keys": "Change API keys"
         }
       },
       "settings": {
@@ -84,6 +85,15 @@
           "date": "Date and time",
           "stade": "Stadium",
           "supprimer": "Remove correction"
+        }
+      },
+      "keys": {
+        "title": "API keys",
+        "description": "Clearing a field removes the key. The competition reloads after saving.",
+        "data": {
+          "api_key": "football-data.org key",
+          "highlightly_key": "Highlightly key",
+          "toutes": "Apply to all competitions"
         }
       }
     },
