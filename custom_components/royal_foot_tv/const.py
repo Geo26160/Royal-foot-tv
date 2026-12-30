@@ -86,7 +86,7 @@ EVENT_RED_CARD = "royal_foot_tv_red_card"
 
 # Cartes Lovelace fournies avec l'intégration (dossier frontend/)
 CARDS_URL = "/royal_foot_tv_static/royal-foot-tv-cards.js"
-CARDS_VERSION = "2.0.1"
+CARDS_VERSION = "2.0.2"
 
 # Rappels avant match
 CONF_REMINDER_MINUTES = "reminder_minutes"

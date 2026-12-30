@@ -27,7 +27,8 @@ def _key(hass: HomeAssistant) -> str:
     return ""
 
 
-async def _estimate(hass: HomeAssistant, league_id: str, home: str, away: str) -> dict | None:
+async def _estimate(hass: HomeAssistant, league_id: str, home: str, away: str,
+                    kickoff: datetime) -> dict | None:
     """Estimation locale ; les saisons viennent du cache des sources."""
     leagues = {}
     for coordinator in hass.data.get(DOMAIN, {}).values():
@@ -53,6 +54,11 @@ async def _estimate(hass: HomeAssistant, league_id: str, home: str, away: str) -
                 leagues[key] = await PublicSource(hass, key, api_key).events()
             except Exception as err:  # noqa: BLE001
                 _LOGGER.debug("Championnat %s indisponible : %s", key, err)
+    # résultats connus avant le coup d'envoi seulement : l'estimation ne change
+    # ni pendant le match ni après
+    leagues = {k: [e for e in events if not e["status"]["type"]["completed"]
+                   or datetime.fromisoformat(e["date"].replace("Z", "+00:00")) < kickoff]
+               for k, events in leagues.items()}
     return estimate(leagues, league_id, club(home)["id"], club(away)["id"])
 
 
@@ -73,7 +79,8 @@ async def ws_match(hass, connection, msg) -> None:
     league_id = next((k for k, v in LEAGUES.items() if v["code"].lower() == msg["league"].lower()), None)
     proba = None
     if league_id and msg["need"] == "summary":
-        proba = await _estimate(hass, league_id, msg["home"], msg["away"])
+        proba = await _estimate(hass, league_id, msg["home"], msg["away"],
+                                datetime.fromisoformat(msg["kickoff"]))
     if not key or league_id not in hl.NAMES:
         if proba:
             connection.send_result(msg["id"], _fallback(proba))

@@ -11,7 +11,7 @@
  *  - custom:royal-foot-tv-leaders-card     (entité « Buteurs et passeurs »)
  */
 
-const RF_VERSION = "2.0.1";
+const RF_VERSION = "2.0.2";
 
 // ---------------------------------------------------------------- Traductions
 const RF_TEXT = {
@@ -1319,9 +1319,9 @@ class RoyalFootNextMatchCard extends RoyalFootBase {
     return c && c.data ? rfScorersHtml(rfScorers(c.data, t), t) : none;
   }
 
-  // Probabilité de victoire : uniquement avant le coup d'envoi
+  // Probabilité de victoire : avant, pendant et après le match
   _proba(a, t) {
-    if (this._config.probability === false || !a.event_id || !a.league_code || ["in", "post"].includes(a.match_state)) return "";
+    if (this._config.probability === false || !a.event_id || !a.league_code) return "";
     const c = rfSummary(a, () => this._render());
     if (!c || !c.data) return "";
     return `<style>${RF_PROBA_CSS}</style>${rfProbaHtml(c.data, a, t === RF_TEXT.fr)}`;
@@ -1734,7 +1734,7 @@ class RoyalFootEditor extends HTMLElement {
       this.appendChild(this._form);
     }
     const t = RF_TEXT[rfLang(this._hass)];
-    const labels = { entity: t.entity, design: t.design, name: "Nom", crests: "Écussons", max_rows: t.rows, highlight: t.highlight, select_entity: "Entité de sélection d'équipe (clic)", select_team_on_tap: rfLang(this._hass) === "fr" ? "Toucher une équipe choisit l'équipe (au lieu du match)" : "Tapping a team selects the team (instead of the match)", default_tab: t.default_tab, popup: rfLang(this._hass) === "fr" ? "Popup forme et compositions au clic" : "Form and lineups popup on tap", probability: rfLang(this._hass) === "fr" ? "Probabilité de victoire (avant le match)" : "Win probability (before kickoff)", popup_stats: rfLang(this._hass) === "fr" ? "Onglet « Statistiques » dans le popup" : "\"Stats\" tab in the popup" };
+    const labels = { entity: t.entity, design: t.design, name: "Nom", crests: "Écussons", max_rows: t.rows, highlight: t.highlight, select_entity: "Entité de sélection d'équipe (clic)", select_team_on_tap: rfLang(this._hass) === "fr" ? "Toucher une équipe choisit l'équipe (au lieu du match)" : "Tapping a team selects the team (instead of the match)", default_tab: t.default_tab, popup: rfLang(this._hass) === "fr" ? "Popup forme et compositions au clic" : "Form and lineups popup on tap", probability: rfLang(this._hass) === "fr" ? "Probabilité de victoire" : "Win probability", popup_stats: rfLang(this._hass) === "fr" ? "Onglet « Statistiques » dans le popup" : "\"Stats\" tab in the popup" };
     this._form.hass = this._hass;
     this._form.data = this._config;
     this._form.schema = this._schema();
