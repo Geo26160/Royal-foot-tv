@@ -152,7 +152,7 @@ async def apply(hass, league_id: str, events: list[dict], hl_client=None) -> Non
         key=_when)[:MAX_MATCHES]
     client = hass.data.get(FOOTAO_DATA_KEY)
     footao = client is not None and any(
-        e.data.get("footao") for e in hass.config_entries.async_entries(DOMAIN))
+        e.data.get("footao", True) for e in hass.config_entries.async_entries(DOMAIN))
     if footao and upcoming:
         try:
             # un club connu par match suffit pour obtenir la date et l'heure

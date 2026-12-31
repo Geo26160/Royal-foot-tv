@@ -7,7 +7,7 @@ Prochain match, résultats, classement, buteurs, compositions, statistiques et p
   <img src="docs/images/hero.jpg" alt="Royal Foot TV – Stade de nuit" width="800">
 </p>
 
-**Version 2.0.4**
+**Version 2.0.5**
 
 ---
 
@@ -82,7 +82,7 @@ Copiez le dossier `custom_components/royal_foot_tv` dans le dossier `config/cust
 
 1. Allez dans **Paramètres → Appareils et services → Ajouter une intégration**.
 2. Cherchez **Royal Foot TV**, puis choisissez **Ajouter une compétition**.
-3. Sélectionnez la compétition, ajoutez vos clés si vous en avez (voir ci-dessous) et activez les chaînes TV si vous les souhaitez.
+3. Sélectionnez la compétition, ajoutez vos clés si vous en avez (voir ci-dessous) et laissez les chaînes TV activées ou désactivez-les.
 4. Choisissez votre équipe favorite, ou **Ignorer** pour suivre seulement la compétition.
 
 Recommencez pour chaque compétition à suivre.
@@ -141,7 +141,7 @@ Il s’appuie sur les excellentes bases de [ligue_foot](https://github.com/skyro
 - [OpenLigaDB](https://www.openligadb.de) (licence ODbL), TheSportsDB, [Wikidata](https://www.wikidata.org/) (CC0)
 - Wikipédia (texte sous licence [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.fr))
 - Portraits des joueurs : Wikimedia Commons, avec leurs auteurs et licences
-- Chaînes TV : [footao.tv](https://www.footao.tv), utilisé avec son autorisation. Désactivé par défaut.
+- Chaînes TV : [footao.tv](https://www.footao.tv), utilisé avec son autorisation. Activé par défaut, et désactivable à l’ajout d’une compétition.
 
 Le classement est calculé à partir des résultats : les retraits de points et départages officiels ne sont pas pris en compte.
 

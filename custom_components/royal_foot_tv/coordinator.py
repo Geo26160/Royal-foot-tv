@@ -588,7 +588,7 @@ class RoyalFootCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
     def _schedule_tv_refresh(self, league_matches: list[dict]) -> None:
         """Lance (au plus une fois à la fois) la mise à jour des chaînes en arrière-plan."""
-        if not self.entry.data.get("footao"):
+        if not self.entry.data.get("footao", True):
             return
         if self._tv_task is not None and not self._tv_task.done():
             return

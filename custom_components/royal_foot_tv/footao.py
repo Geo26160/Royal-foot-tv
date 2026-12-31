@@ -42,7 +42,7 @@ from .const import (
 
 _LOGGER = logging.getLogger(__name__)
 
-HEADERS = {"User-Agent": "RoyalFootTV/2.0.4 (+https://github.com/Geo26160/Royal-foot-tv)"}
+HEADERS = {"User-Agent": "RoyalFootTV/2.0.5 (+https://github.com/Geo26160/Royal-foot-tv)"}
 
 # Heure à laquelle footao passe au jour suivant : avant, « Aujourd'hui » = la veille
 FOOTAO_DAY_ROLLOVER_HOUR = 6

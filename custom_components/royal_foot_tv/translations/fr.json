@@ -26,7 +26,7 @@
         "data": {
           "league": "Ligue",
           "api_key": "Clé football-data.org (facultative)",
-          "footao": "Chaînes TV footao.tv (désactivé par défaut)",
+          "footao": "Chaînes TV footao.tv (activé par défaut)",
           "highlightly_key": "Clé Highlightly (facultative)"
         }
       }

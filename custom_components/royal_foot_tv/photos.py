@@ -19,7 +19,7 @@ CREDITS: dict[str, str] = {}
 # ───────────────────────── Photos manquantes (Wikimedia) ───────────────────────
 # Le joueur est identifié sur Wikidata (footballeur + date de naissance, sinon club),
 # puis la photo de sa fiche (propriété P18) est servie par Wikimedia Commons.
-_UA = "royal_foot_tv/2.0.4 (https://github.com/Geo26160/Royal-foot-tv)"
+_UA = "royal_foot_tv/2.0.5 (https://github.com/Geo26160/Royal-foot-tv)"
 _WIKI_HEADERS = {"User-Agent": _UA, "Accept": "application/json"}
 WIKIDATA_API = "https://www.wikidata.org/w/api.php"
 COMMONS_FILE = "https://commons.wikimedia.org/wiki/Special:FilePath/{file}?width=330"

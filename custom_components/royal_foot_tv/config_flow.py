@@ -116,7 +116,7 @@ class RoyalFootConfigFlow(ConfigFlow, domain=DOMAIN):
             self._extra = {
                 "api_key": user_input.get("api_key", "").strip(),
                 "highlightly_key": user_input.get("highlightly_key", "").strip(),
-                "footao": user_input.get("footao", False),
+                "footao": user_input.get("footao", True),
             }
             self._teams = []
             return await self.async_step_team()
@@ -190,7 +190,7 @@ class RoyalFootConfigFlow(ConfigFlow, domain=DOMAIN):
             {
                 vol.Optional("api_key", default=previous.get("api_key", "")): str,
                 vol.Optional("highlightly_key", default=previous.get("highlightly_key", "")): str,
-                vol.Optional("footao", default=False): bool,
+                vol.Optional("footao", default=True): bool,
                 vol.Required(CONF_LEAGUE): SelectSelector(
                     SelectSelectorConfig(
                         options=league_options,

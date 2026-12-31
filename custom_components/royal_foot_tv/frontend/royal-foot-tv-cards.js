@@ -11,7 +11,7 @@
  *  - custom:royal-foot-tv-leaders-card     (entité « Buteurs et passeurs »)
  */
 
-const RF_VERSION = "2.0.4";
+const RF_VERSION = "2.0.5";
 
 // ---------------------------------------------------------------- Traductions
 const RF_TEXT = {
