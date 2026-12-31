@@ -20,7 +20,7 @@ from . import registry
 
 _LOGGER = logging.getLogger(__name__)
 API = "https://fr.wikipedia.org/w/api.php"
-USER_AGENT = "RoyalFootTV/2.0.0 (https://github.com/Geo26160/Royal-foot-tv)"
+USER_AGENT = "RoyalFootTV/2.0.4 (https://github.com/Geo26160/Royal-foot-tv)"
 PARIS = ZoneInfo("Europe/Paris")
 MONTHS = ("janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août",
           "septembre", "octobre", "novembre", "décembre")

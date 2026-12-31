@@ -11,7 +11,7 @@
  *  - custom:royal-foot-tv-leaders-card     (entité « Buteurs et passeurs »)
  */
 
-const RF_VERSION = "2.0.2";
+const RF_VERSION = "2.0.4";
 
 // ---------------------------------------------------------------- Traductions
 const RF_TEXT = {
@@ -328,6 +328,7 @@ const RF_STYLE = `
     font-size: 11px; font-weight: 700; color: var(--rf-soft);
     line-height: 1.2; text-align: center; white-space: normal; overflow-wrap: anywhere;
   }
+  .tv-source { font-size: 8px; line-height: 1; color: var(--rf-soft); opacity: 0.55; text-decoration: none; }
   .info { text-align: center; margin-top: 12px; display: grid; gap: 2px; }
   .info .when { font-size: 14px; text-transform: capitalize; }
   .info .count { font-weight: 700; font-size: 15px; margin-top: 8px;
@@ -1346,7 +1347,7 @@ class RoyalFootNextMatchCard extends RoyalFootBase {
     if (!names.length) names = String(a.diffuseurs_texte || a.diffuseur1 || "").split(" / ");
     names = names.map((n) => String(n).trim()).filter(Boolean);
     if (!names.length) return "";
-    return `<div class="tv-under-time">${names.map((n) => `<span class="tv-name">${rfEsc(n)}</span>`).join("")}</div>`;
+    return `<div class="tv-under-time">${names.map((n) => `<span class="tv-name">${rfEsc(n)}</span>`).join("")}<a class="tv-source" href="https://www.footao.tv" target="_blank" rel="noopener" onclick="event.stopPropagation()">footao.tv</a></div>`;
   }
 
   _body(st, t) {

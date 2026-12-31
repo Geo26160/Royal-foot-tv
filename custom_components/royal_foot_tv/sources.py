@@ -13,6 +13,7 @@ import aiohttp
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.util import dt as dt_util
 
+from .photos import identify
 from . import highlightly as hl
 from . import corrections
 from . import logos
@@ -462,8 +463,41 @@ class PublicSource:
                  "played": None, "photo": "", "birth": None} for p in players]
         return await self._with_logos({**_top(rows), "source": "Highlightly", "note": note})
 
+    async def _add_identities(self, rows: list[dict]) -> None:
+        """Nom complet et date de naissance lus dans les effectifs football-data.org."""
+        missing = [r for r in rows if not r.get("birth")]
+        for code in ("FL1", "PL", "PD", "PPL", "DED", "BL1", "SA", "CL", "ELC"):
+            if not missing:
+                return
+            try:
+                data = await self._json(
+                    f"https://api.football-data.org/v4/competitions/{code}/teams", 86400,
+                    headers={"X-Auth-Token": self.api_key})
+            except aiohttp.ClientResponseError as err:
+                _LOGGER.debug("Effectifs %s indisponibles : %s", code, err.status)
+                if err.status == 429:  # quota atteint : la suite au prochain passage
+                    return
+                continue
+            except Exception as err:  # noqa: BLE001
+                _LOGGER.debug("Effectifs %s indisponibles : %s", code, err)
+                continue
+            squads: dict[str, list] = {}
+            for team in data.get("teams") or []:
+                for alias in (team.get("name"), team.get("shortName")):
+                    if alias:
+                        squads[club(alias)["id"]] = team.get("squad") or []
+            for row in list(missing):
+                player = identify(row["name"], squads.get(club(row["team"])["id"], []))
+                if player and player.get("dateOfBirth"):
+                    row["birth"] = player["dateOfBirth"]
+                    row["full_name"] = player["name"]
+                    missing.remove(row)
+                    _LOGGER.debug("Identité %s : %s, né le %s", row["name"], player["name"], row["birth"])
+
     async def _with_logos(self, found: dict) -> dict:
         rows = found["scorers"] + found["assisters"]
+        if self.api_key:
+            await self._add_identities(rows)
         teams = [{"displayName": r["team"]} for r in rows]
         await logos.apply(self.hass, teams)
         for row, team in zip(rows, teams):

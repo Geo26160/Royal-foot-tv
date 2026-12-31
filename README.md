@@ -7,7 +7,7 @@ Prochain match, résultats, classement, buteurs, compositions, statistiques et p
   <img src="docs/images/hero.jpg" alt="Royal Foot TV – Stade de nuit" width="800">
 </p>
 
-**Version 2.0.0**
+**Version 2.0.4**
 
 ---
 
@@ -141,7 +141,7 @@ Il s’appuie sur les excellentes bases de [ligue_foot](https://github.com/skyro
 - [OpenLigaDB](https://www.openligadb.de) (licence ODbL), TheSportsDB, [Wikidata](https://www.wikidata.org/) (CC0)
 - Wikipédia (texte sous licence [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.fr))
 - Portraits des joueurs : Wikimedia Commons, avec leurs auteurs et licences
-- Chaînes TV : footao.tv, désactivé par défaut. Vérifiez les conditions du site avant de l’activer.
+- Chaînes TV : [footao.tv](https://www.footao.tv), utilisé avec son autorisation. Désactivé par défaut.
 
 Le classement est calculé à partir des résultats : les retraits de points et départages officiels ne sont pas pris en compte.
 

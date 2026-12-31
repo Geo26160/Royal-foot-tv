@@ -243,6 +243,8 @@ class RoyalFootNextMatchSensor(_FormMixin, RoyalFootBaseSensor):
         attrs["diffuseur2"] = tv.get("diffuseur2", "")
         attrs["logo1"] = tv.get("logo1", "")
         attrs["logo2"] = tv.get("logo2", "")
+        if tv:
+            attrs["source_tv"] = "https://www.footao.tv"
         return attrs
 
 
@@ -279,6 +281,7 @@ class RoyalFootTvBroadcastSensor(RoyalFootBaseSensor):
         tv = self._tv()
         return {
             "team": self._subject()[1],
+            "source_tv": "https://www.footao.tv",
             "kickoff": match["kickoff"].isoformat() if match else "",
             "diffuseurs": tv.get("diffuseurs", []),
             "diffuseur1": tv.get("diffuseur1", ""),
