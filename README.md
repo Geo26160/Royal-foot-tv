@@ -7,7 +7,7 @@ Prochain match, résultats, classement, buteurs, compositions, statistiques et p
   <img src="docs/images/hero.jpg" alt="Royal Foot TV – Stade de nuit" width="800">
 </p>
 
-**Version 2.0.5**
+**Version 2.0.8**
 
 ---
 
@@ -100,7 +100,7 @@ Si les cartes n’apparaissent pas, rechargez la page ou videz le cache de l’a
 
 | Compétition | Sans clé | Clé nécessaire |
 |---|:---:|---|
-| Ligue 1, Premier League, LaLiga, Bundesliga, Serie A, Liga Portugal | oui | aucune |
+| Ligue 1, Premier League, LaLiga, Bundesliga, Serie A, Liga Portugal, 2. Bundesliga, 3. Liga | oui | aucune |
 | Champions League | non | football-data.org ou Highlightly |
 | Ligue 2, Coupe de France, Europa League, Conference League, Jupiler Pro League | non | Highlightly |
 
@@ -138,7 +138,8 @@ Il s’appuie sur les excellentes bases de [ligue_foot](https://github.com/skyro
 **Sources de données :**
 - [openfootball](https://github.com/openfootball/football.json) (CC0)
 - Football data provided by the Football-Data.org API
-- [OpenLigaDB](https://www.openligadb.de) (licence ODbL), TheSportsDB, [Wikidata](https://www.wikidata.org/) (CC0)
+- [OpenLigaDB](https://www.openligadb.de), sous licence [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) : calendrier, scores et buteurs de la 2. Bundesliga et de la 3. Liga, buteurs en complément pour l’Europa League et la Conference League
+- TheSportsDB, [Wikidata](https://www.wikidata.org/) (CC0)
 - Wikipédia (texte sous licence [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.fr))
 - Portraits des joueurs : Wikimedia Commons, avec leurs auteurs et licences
 - Chaînes TV : [footao.tv](https://www.footao.tv), utilisé avec son autorisation. Activé par défaut, et désactivable à l’ajout d’une compétition.

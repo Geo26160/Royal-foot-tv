@@ -37,7 +37,7 @@ Arsenal
 Aston Villa
 Bournemouth|afc bournemouth
 Brentford
-Brighton|brighton hove albion|brighton and hove albion
+Brighton|brighton hove|brighton hove albion|brighton and hove albion
 Burnley
 Chelsea
 Crystal Palace
@@ -46,7 +46,7 @@ Fulham
 Leeds United|leeds
 Liverpool
 Manchester City|man city
-Manchester United|man united|man utd
+Manchester United|man united|man utd|manchester utd
 Newcastle United|newcastle
 Nottingham Forest|nottingham
 Sunderland
@@ -80,10 +80,10 @@ Bayern Munich|bayern|bayern munchen|fc bayern munchen
 Borussia Dortmund|dortmund|bv borussia 09 dortmund
 Bayer Leverkusen|leverkusen|bayer 04 leverkusen
 RB Leipzig|leipzig|rasenballsport leipzig
-Eintracht Francfort|eintracht frankfurt|frankfurt
+Eintracht Francfort|francfort|eintracht frankfurt|frankfurt
 VfB Stuttgart|stuttgart
 Borussia Mönchengladbach|m gladbach|monchengladbach
-Wolfsburg|vfl wolfsburg
+Wolfsburg|vfl wolfsburg|Wolfsbourg
 Fribourg|sc freiburg|freiburg
 Mayence|mainz|mainz 05|1 fsv mainz 05
 Werder Brême|werder bremen|sv werder bremen|bremen
@@ -233,6 +233,21 @@ Reipertswiller|US Reipertswiller
 Nîmes|Nîmes Olympique
 Rouen|FC Rouen|FC Rouen 1899
 Cannes|AS Cannes
+Hertha|hertha bsc|hertha berlin|hertha bsc berlin
+Bielefeld|arminia bielefeld|dsc arminia bielefeld
+Bochum|vfl bochum|vfl bochum 1848
+Braunschweig|eintracht braunschweig|brunswick
+Cottbus|energie cottbus|fc energie cottbus
+Darmstadt|darmstadt 98|sv darmstadt 98
+Dresde|dynamo dresden|dynamo dresde|sg dynamo dresden|dresden
+Fürth|greuther fürth|spvgg greuther fürth
+Hanovre|hannover 96|hanovre 96|hannover
+Kaiserslautern|1 fc kaiserslautern|fc kaiserslautern
+Karlsruhe|karlsruher sc|karlsruher
+Kiel|holstein kiel|ksv holstein
+Magdebourg|1 fc magdeburg|fc magdeburg|magdeburg
+Nuremberg|1 fc nürnberg|fc nürnberg|nürnberg
+Osnabrück|vfl osnabrück
 """
 
 # Niveau en Coupe de France (saison 2026-2027)

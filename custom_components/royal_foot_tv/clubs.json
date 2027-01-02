@@ -201,7 +201,7 @@
       "comp": "Liga"
     },
     "Racing Santander": {
-      "eq": "Racing Santander|Racing de Santander",
+      "eq": "Santander|Racing Santander|Racing de Santander",
       "comp": "Liga"
     },
     "Rayo Vallecano": {
@@ -468,6 +468,170 @@
     }
   },
   "Europe": {
+    "AEK Athènes": {
+      "eq": "AEK",
+      "comp": "Europe"
+    },
+    "Bodø/Glimt": {
+      "eq": "Bodo Glimt",
+      "comp": "Europe"
+    },
+    "Club Bruges": {
+      "eq": "Club Bruges",
+      "comp": "Europe"
+    },
+    "FC Porto": {
+      "eq": "Porto",
+      "comp": "Europe"
+    },
+    "Fenerbahçe": {
+      "eq": "Fenerbahçe",
+      "comp": "Europe"
+    },
+    "Feyenoord Rotterdam": {
+      "eq": "Feyenoord",
+      "comp": "Europe"
+    },
+    "Galatasaray": {
+      "eq": "Galatasaray",
+      "comp": "Europe"
+    },
+    "LASK": {
+      "eq": "LASK",
+      "comp": "Europe"
+    },
+    "PSV Eindhoven": {
+      "eq": "PSV",
+      "comp": "Europe"
+    },
+    "Sabah FK": {
+      "eq": "Sabah",
+      "comp": "Europe"
+    },
+    "Shakhtar Donetsk": {
+      "eq": "Shakhtar D.",
+      "comp": "Europe"
+    },
+    "Slavia Prague": {
+      "eq": "Slavia",
+      "comp": "Europe"
+    },
+    "Slovan Bratislava": {
+      "eq": "Bratislava",
+      "comp": "Europe"
+    },
+    "Sporting CP": {
+      "eq": "Sporting C. P.",
+      "comp": "Europe"
+    },
+    "Viking": {
+      "eq": "Viking",
+      "comp": "Europe"
+    },
+    "AZ Alkmaar": {
+      "eq": "Alkmaar AZ",
+      "comp": "Europe"
+    },
+    "Benfica": {
+      "eq": "Benfica",
+      "comp": "Europe"
+    },
+    "Celtic Glasgow": {
+      "eq": "Celtic G.",
+      "comp": "Europe"
+    },
+    "Dinamo Zagreb": {
+      "eq": "D. Zagreb",
+      "comp": "Europe"
+    },
+    "Ferencváros": {
+      "eq": "Ferencvaros",
+      "comp": "Europe"
+    },
+    "Olympiakos": {
+      "eq": "Olympiakos LP",
+      "comp": "Europe"
+    },
+    "RB Salzbourg": {
+      "eq": "Salzbourg",
+      "comp": "Europe"
+    },
+    "Sparta Prague": {
+      "eq": "Sparta Prague",
+      "comp": "Europe"
+    },
+    "Sturm Graz": {
+      "eq": "Sturm Graz",
+      "comp": "Europe"
+    },
+    "Union Saint-Gilloise": {
+      "eq": "St-Gilloise U.",
+      "comp": "Europe"
+    },
+    "Viktoria Plzen": {
+      "eq": "Pilsen",
+      "comp": "Europe"
+    },
+    "Trabzonspor": {
+      "eq": "Trabzon",
+      "comp": "Europe"
+    },
+    "Twente": {
+      "eq": "Twente",
+      "comp": "Europe"
+    },
+    "Ajax Amsterdam": {
+      "eq": "Ajax",
+      "comp": "Europe"
+    },
+    "Braga": {
+      "eq": "Braga",
+      "comp": "Europe"
+    },
+    "Levski Sofia": {
+      "eq": "Levski",
+      "comp": "Europe"
+    },
+    "Jagiellonia": {
+      "eq": "Jagiellonia",
+      "comp": "Europe"
+    },
+    "Lillestrøm": {
+      "eq": "Lillestrom",
+      "comp": "Europe"
+    },
+    "NEC Nijmegen": {
+      "eq": "Nimègue",
+      "comp": "Europe"
+    },
+    "OFI Crete": {
+      "eq": "OFI Crète",
+      "comp": "Europe"
+    },
+    "Omonia Nicosia": {
+      "eq": "Omonoia",
+      "comp": "Europe"
+    },
+    "Lech Poznan": {
+      "eq": "Lech",
+      "comp": "Europe"
+    },
+    "Hapoel Beer Sheva": {
+      "eq": "Beer-Sheva",
+      "comp": "Europe"
+    },
+    "Celje": {
+      "eq": "Celje",
+      "comp": "Europe"
+    },
+    "Ararat-Armenia": {
+      "eq": "Ararat",
+      "comp": "Europe"
+    },
+    "Torreense": {
+      "eq": "Torreense",
+      "comp": "Europe"
+    },
     "Besiktas": {
       "eq": "Besiktas",
       "comp": "Europe"
@@ -613,6 +777,80 @@
     "États-Unis": {
       "eq": "Etats-Unis%7C%7CUSA%20Am%26eacute%3Brique",
       "comp": "Pays"
+    }
+  },
+  "2. Bundesliga": {
+    "Hertha": {
+      "eq": "Hertha",
+      "comp": "2. Bundesliga"
+    },
+    "Bielefeld": {
+      "eq": "Bielefeld",
+      "comp": "2. Bundesliga"
+    },
+    "Bochum": {
+      "eq": "Bochum",
+      "comp": "2. Bundesliga"
+    },
+    "Braunschweig": {
+      "eq": "Braunschweig",
+      "comp": "2. Bundesliga"
+    },
+    "Cottbus": {
+      "eq": "Cottbus",
+      "comp": "2. Bundesliga"
+    },
+    "Darmstadt": {
+      "eq": "Darmstadt",
+      "comp": "2. Bundesliga"
+    },
+    "Dresde": {
+      "eq": "Dresde",
+      "comp": "2. Bundesliga"
+    },
+    "Fürth": {
+      "eq": "Fürth",
+      "comp": "2. Bundesliga"
+    },
+    "Hanovre": {
+      "eq": "Hanovre",
+      "comp": "2. Bundesliga"
+    },
+    "Heidenheim": {
+      "eq": "Heidenheim",
+      "comp": "2. Bundesliga"
+    },
+    "Kaiserslautern": {
+      "eq": "Kaiserslautern",
+      "comp": "2. Bundesliga"
+    },
+    "Karlsruhe": {
+      "eq": "Karlsruhe",
+      "comp": "2. Bundesliga"
+    },
+    "Kiel": {
+      "eq": "Kiel",
+      "comp": "2. Bundesliga"
+    },
+    "Magdebourg": {
+      "eq": "Magdebourg",
+      "comp": "2. Bundesliga"
+    },
+    "Nuremberg": {
+      "eq": "Nuremberg",
+      "comp": "2. Bundesliga"
+    },
+    "Osnabrück": {
+      "eq": "Osnabrück",
+      "comp": "2. Bundesliga"
+    },
+    "Sankt Pauli": {
+      "eq": "St Pauli",
+      "comp": "2. Bundesliga"
+    },
+    "Wolfsburg": {
+      "eq": "Wolfsbourg",
+      "comp": "2. Bundesliga"
     }
   }
 }

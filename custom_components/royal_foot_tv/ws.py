@@ -72,6 +72,7 @@ def _fallback(proba: dict) -> dict:
     vol.Required("type"): "royal_foot_tv/match",
     vol.Required("league"): str, vol.Required("home"): str, vol.Required("away"): str,
     vol.Required("kickoff"): str, vol.Required("need"): vol.In(["live", "summary", "lineups"]),
+    vol.Optional("popup"): bool,
 })
 @websocket_api.async_response
 async def ws_match(hass, connection, msg) -> None:
@@ -117,17 +118,19 @@ async def ws_match(hass, connection, msg) -> None:
                 return
             # le direct et les compositions d'avant-match tiennent dans la liste du jour
             if need != "live" and since >= timedelta(0):
-                desc = found["state"]["description"]
-                ttl = 86400 if desc in hl.DONE else hl.LIVE_TTL if desc in hl.LIVE else 1800
                 try:
-                    detail = await api.get(f"/matches/{found['id']}", ttl)
-                    found = detail[0] if isinstance(detail, list) else detail
+                    found = await api.match_detail(found, need == "lineups" or msg.get("popup", False))
                     if found["state"]["description"] in hl.DONE:
                         keep = ("id", "homeTeam", "awayTeam", "state", "events", "statistics")
                         await api.archive(record, {k: found.get(k) for k in keep})
                 except (aiohttp.ClientError, asyncio.TimeoutError, ValueError):
                     if need != "lineups":  # les compositions restent affichables
                         raise
+        # la liste du jour vient peut-être d'être reçue : les capteurs affichent ses scores
+        if timedelta(0) <= since < timedelta(hours=4):
+            for coordinator in hass.data.get(DOMAIN, {}).values():
+                if coordinator.source.league_id == league_id:
+                    hass.async_create_task(coordinator.async_request_refresh())
         lineups = await api.lineups(found["id"], kickoff) if need == "lineups" else None
         result = hl.summary(found, lineups)
         # Probabilités : uniquement notre estimation locale

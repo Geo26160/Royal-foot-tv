@@ -16,6 +16,7 @@ KEEP = 40           # on laisse au moins ce quota au direct et aux détails
 # 0 = en premier ; une compétition attend que les rangs précédents soient à jour
 TIER = {"uefa_el": 0, "coupe_de_france": 0, "uefa_conf": 1, "jupiler_pro": 2, "ligue2": 3}
 PER_RUN = 15
+RETRIES = 5  # match sans détail : redemandé une fois par jour, 5 fois au plus
 # Début des matchs comptés : phase de ligue européenne, entrée des clubs de Ligue 1 en Coupe
 START = {"uefa_el": "09-10", "uefa_conf": "09-10", "coupe_de_france": "12-15"}
 
@@ -80,6 +81,14 @@ class Collector:
                 for m in played}
             todo = [m for m in played if str(m["id"]) not in league["matches"]]
             todo.sort(key=lambda m: m.get("date", ""), reverse=True)  # les plus récents d'abord
+            # ensuite, les matchs reçus sans détail : Highlightly a pu les compléter depuis
+            retry = league.setdefault("retry", {})  # id -> [dernier jour d'essai, essais]
+            for mid in [k for k in retry if k not in ids]:
+                del retry[mid]
+            todo += [m for m in played
+                     if str(m["id"]) in league["matches"] and league["matches"][str(m["id"])] is None
+                     and retry.get(str(m["id"]), ["", 0])[0] != today
+                     and retry.get(str(m["id"]), ["", 0])[1] < RETRIES]
             waiting = any(
                 TIER.get(other, 9) < TIER.get(league_id, 9) and state.get("pending")
                 for other, state in data["leagues"].items())
@@ -94,10 +103,18 @@ class Collector:
                         league["matches"][str(m["id"])] = []
                         continue
                     data["used"] += 1
+                    mid = str(m["id"])
+                    if mid in league["matches"]:  # nouvel essai d'un match sans détail
+                        retry[mid] = [today, retry.get(mid, ["", 0])[1] + 1]
                     detail = await self.api.get(f"/matches/{m['id']}", 0, keep=False)
                     detail = detail[0] if isinstance(detail, list) else detail
                     rows = count(detail, detail.get("events") or [])
                     league["matches"][str(m["id"])] = rows or None  # None : sans détail
+                    if not rows:
+                        _LOGGER.warning(
+                            "Buteurs %s : match sans détail : %s - %s (%s, id %s)", league_id,
+                            (m.get("homeTeam") or {}).get("name"), (m.get("awayTeam") or {}).get("name"),
+                            str(m.get("date", ""))[:10], m["id"])
             finally:  # ce qui a été lu est gardé, même si une requête échoue ensuite
                 await self._store.async_save(data)
             league["pending"] = sum(1 for m in played if str(m["id"]) not in league["matches"])

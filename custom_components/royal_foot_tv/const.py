@@ -12,6 +12,8 @@ LEAGUE_COUPE_DE_FRANCE = "coupe_de_france"  # coupe à élimination directe : pa
 LEAGUE_PREMIER_LEAGUE = "premier_league"
 LEAGUE_LALIGA = "laliga"
 LEAGUE_BUNDESLIGA = "bundesliga"
+LEAGUE_BUNDESLIGA2 = "bundesliga2"
+LEAGUE_LIGA3 = "liga3"
 LEAGUE_SERIE_A = "serie_a"
 LEAGUE_LIGA_PORTUGAL = "liga_portugal"
 LEAGUE_JUPILER_PRO = "jupiler_pro"
@@ -36,6 +38,8 @@ LEAGUES = {
         LEAGUE_PREMIER_LEAGUE: {"name": "Premier League", "code": "ENG.1", "rounds": 38, "country": "ENG"},
         LEAGUE_LALIGA: {"name": "LaLiga", "code": "ESP.1", "rounds": 38, "country": "ESP"},
         LEAGUE_BUNDESLIGA: {"name": "Bundesliga", "code": "GER.1", "rounds": 34, "country": "GER"},
+        LEAGUE_BUNDESLIGA2: {"name": "2. Bundesliga", "code": "GER.2", "rounds": 34, "country": "GER"},
+        LEAGUE_LIGA3: {"name": "3. Liga", "code": "GER.3", "rounds": 38, "country": "GER"},
         LEAGUE_SERIE_A: {"name": "Serie A", "code": "ITA.1", "rounds": 38, "country": "ITA"},
         LEAGUE_LIGA_PORTUGAL: {"name": "Liga Portugal", "code": "POR.1", "rounds": 34, "country": "POR"},
         LEAGUE_JUPILER_PRO: {"name": "Jupiler Pro League", "code": "BEL.1", "rounds": 30, "country": "BEL"},
@@ -86,7 +90,7 @@ EVENT_RED_CARD = "royal_foot_tv_red_card"
 
 # Cartes Lovelace fournies avec l'intégration (dossier frontend/)
 CARDS_URL = "/royal_foot_tv_static/royal-foot-tv-cards.js"
-CARDS_VERSION = "2.0.5"
+CARDS_VERSION = "2.0.8"
 
 # Rappels avant match
 CONF_REMINDER_MINUTES = "reminder_minutes"

@@ -11,7 +11,7 @@
  *  - custom:royal-foot-tv-leaders-card     (entité « Buteurs et passeurs »)
  */
 
-const RF_VERSION = "2.0.5";
+const RF_VERSION = "2.0.8";
 
 // ---------------------------------------------------------------- Traductions
 const RF_TEXT = {
@@ -329,6 +329,7 @@ const RF_STYLE = `
     line-height: 1.2; text-align: center; white-space: normal; overflow-wrap: anywhere;
   }
   .tv-source { font-size: 8px; line-height: 1; color: var(--rf-soft); opacity: 0.55; text-decoration: none; }
+  .olg { text-align: center; margin-top: 8px; font-size: 8px; color: var(--rf-soft); }
   .info { text-align: center; margin-top: 12px; display: grid; gap: 2px; }
   .info .when { font-size: 14px; text-transform: capitalize; }
   .info .count { font-weight: 700; font-size: 15px; margin-top: 8px;
@@ -530,6 +531,11 @@ class RoyalFootBase extends HTMLElement {
     // Fige la hauteur de la carte pendant le redessin pour éviter que la page se contracte
     const h = this.offsetHeight;
     if (h) this.style.minHeight = h + "px";
+    // Mention exigée par la licence ODbL dès que des données OpenLigaDB sont affichées
+    const at = (this._st && this._st.attributes) || {};
+    const olg = /OpenLigaDB/.test(`${at.attribution || ""} ${at.note || ""} ${at.source || ""}`)
+      || (!this._st && /2\. Bundesliga|3\. Liga/.test(inner));
+    if (olg) inner += `<div class="olg"><a class="tv-source" href="https://www.openligadb.de" target="_blank" rel="noopener" onclick="event.stopPropagation()">Données OpenLigaDB</a> · <a class="tv-source" href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener" onclick="event.stopPropagation()">ODbL</a></div>`;
     this.shadowRoot.innerHTML = `<style>${RF_STYLE}</style><ha-card class="${this._design()}${anim ? " anim" : ""}${enter ? " enter" : ""}">${inner}</ha-card>`;
     requestAnimationFrame(() => requestAnimationFrame(() => { this.style.minHeight = ""; }));
     // Animation d entree : une seule fois
@@ -565,11 +571,13 @@ const rfLiveCache = {};
 const RF_LIVE_CACHE_MS = 240000;
 // Quota Highlightly atteint : le score affiché date de la dernière réponse reçue
 function rfPaused(paused, at, locale) {
-  if (!paused) return "";
+  if (!paused && !at) return "";
   const fr = locale.startsWith("fr");
   const time = at ? new Date(at).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" }) : "";
-  const text = (fr ? "Direct en pause (quota)" : "Live paused (quota)")
-    + (time ? (fr ? " – score à " : " – score at ") + time : "");
+  const text = paused
+    ? (fr ? "Direct en pause (quota)" : "Live paused (quota)")
+      + (time ? (fr ? " – score à " : " – score at ") + time : "")
+    : (fr ? "Score relevé à " : "Score as of ") + time;
   return `<div class="muted" style="text-align:center">${rfEsc(text)}</div>`;
 }
 
@@ -648,11 +656,11 @@ function rfSelect(key, a) {
 const rfDetCache = {};
 
 // Détail d'un match : demandé à Home Assistant (Highlightly)
-async function rfDetail(a, need) {
+async function rfDetail(a, need, popup = false) {
   const hass = document.querySelector("home-assistant")?.hass;
   try {
     return await hass.callWS({ type: "royal_foot_tv/match", league: String(a.league_code),
-      home: a.home_team, away: a.away_team, kickoff: a.kickoff, need });
+      home: a.home_team, away: a.away_team, kickoff: a.kickoff, need, popup });
   } catch (err) {
     throw new Error(err.message || "indisponible");
   }
@@ -796,7 +804,7 @@ const rfStatsTabs = (group, fr) => `<div class="st-tabs">${[["key", "Statistique
   .map(([k, f, e]) => `<button data-group="${k}" class="${k === group ? "on" : ""}">${fr ? f : e}</button>`).join("")}</div>`;
 
 // Détail d'un match, partagé avec les buteurs. Rafraîchi toutes les 30 s autour du match.
-function rfSummary(a, done) {
+function rfSummary(a, done, stats = false) {
   const k = `${rfKey(a)}|${a.event_id}`;
   const c = rfDetCache[k];
   // Requête déjà en cours (lancée par une autre carte) : on s'y abonne
@@ -806,11 +814,14 @@ function rfSummary(a, done) {
   }
   const state = c?.data?.header?.competitions?.[0]?.status?.type?.state;
   const maxAge = state === "post" ? 3600000 : state === "in" || new Date(a.kickoff).getTime() - Date.now() < 300000 ? 175000 : 600000;
-  if (!c || Date.now() - c.ts > maxAge) {
+  // pop-up du match ouvert ou statistiques affichées : la fiche suit toutes les 5 minutes
+  const popup = stats || !!document.querySelector(`[data-rf-popup="${CSS.escape(k)}"]`);
+  if (!c || Date.now() - c.ts > maxAge || (popup && Date.now() - (c.popTs || 0) > maxAge)) {
+    const popTs = popup ? Date.now() : c?.popTs;
     const entry = (rfDetCache[k] = { ...(c || {}), loading: true, ts: c ? c.ts : 0 });
-    entry.p = rfDetail(a, "summary")
-      .then((d) => { rfDetCache[k] = { data: d, ts: Date.now() }; })
-      .catch((err) => { rfDetCache[k] = { data: c?.data, error: err.message, ts: Date.now() }; });
+    entry.p = rfDetail(a, "summary", popup)
+      .then((d) => { rfDetCache[k] = { data: d, ts: Date.now(), popTs }; })
+      .catch((err) => { rfDetCache[k] = { data: c?.data, error: err.message, ts: Date.now(), popTs }; });
     entry.p.then(done);
   }
   return c;
@@ -831,7 +842,7 @@ function rfLoadStats(box, a, fr, group = "key") {
     box.innerHTML = `<div class="st-wait">${fr ? "Statistiques indisponibles : redémarre Home Assistant." : "Stats unavailable: restart Home Assistant."}</div>`;
     return;
   }
-  const load = () => rfSummary(a, draw);
+  const load = () => rfSummary(a, draw, true);
   load();
   draw();
   box._rfTimer = setInterval(() => {
@@ -878,7 +889,7 @@ class RoyalFootStatsCard extends RoyalFootBase {
     const a = rfSelStore.sel[rfKey(st.attributes)] || {};
     const title = `<div class="title"><ha-icon icon="mdi:chart-bar"></ha-icon>${rfEsc(this._config.name || a.league || st.attributes.league || (fr ? "Statistiques" : "Stats"))}</div>`;
     if (!a.event_id || !a.league_code) return `<style>${RF_STATS_CSS}</style>${title}<div class="st-wait">${fr ? "Veuillez sélectionner un match dans la carte « Journée »." : "Please select a match in the Matchday card."}</div>`;
-    const c = rfSummary(a, () => this._render());
+    const c = rfSummary(a, () => this._render(), true);
     const d = c?.data ? rfStatsData(c.data) : null;
     const played = d && ["in", "post"].includes(d.state);
     const status = !d ? "" : d.state === "in" ? rfClockLabel(d.half ? "HALFTIME" : d.clock, fr) : d.state === "post" ? t.finished
@@ -1207,6 +1218,7 @@ function rfFormPopup(a, t, theme, withStats) {
   ["touchstart", "touchmove", "touchend"].forEach((n) => host.addEventListener(n, (e) => e.stopPropagation()));
   window.addEventListener("location-changed", close);
   window.addEventListener("popstate", close);
+  host.setAttribute("data-rf-popup", `${rfKey(a)}|${a.event_id}`);
   document.body.appendChild(host);
 }
 
@@ -1372,7 +1384,7 @@ class RoyalFootNextMatchCard extends RoyalFootBase {
       <div class="info">
         <div class="when">${rfEsc((a.match_state === "post" ? t.finished + " · " : "") + when)}</div>
         ${a.venue ? `<div class="muted">${rfEsc(a.venue)}${a.venue_usual ? (t === RF_TEXT.fr ? " (stade habituel)" : " (usual ground)") : ""}${a.venue_source === "wikipedia" ? " · Wikipédia (CC BY-SA)" : ""}</div>` : ""}
-        ${rfPaused(a.live_paused && a.match_state !== "post", a.live_data_at, rfLocale(this._hass))}
+        ${rfPaused(a.live_paused && a.match_state !== "post", a.match_state === "in" ? a.live_data_at : null, rfLocale(this._hass))}
         ${started || a.time_confirmed === false ? "" : `<div class="count">${this._countdown(a.kickoff, t)}</div>`}
       </div>
       ${this._proba(a, t)}`;
@@ -1617,7 +1629,7 @@ class RoyalFootMatchdayCard extends RoyalFootBase {
         ${side("h", m.home, `${rfLvl(m.home_level)}<span>${rfEsc(m.home)}</span>${rfLogo(m.home_logo)}`)}
         ${center}
         ${side("a", m.away, `${rfLogo(m.away_logo)}<span>${rfEsc(m.away)}</span>${rfLvl(m.away_level)}`)}
-      </div>${rfPaused(m.live_paused, m.live_data_at, locale)}`;
+      </div>${rfPaused(m.live_paused, m.state === "in" ? m.live_data_at : null, locale)}`;
     }
     return html;
   }

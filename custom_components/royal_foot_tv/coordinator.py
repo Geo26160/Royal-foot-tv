@@ -330,7 +330,7 @@ class RoyalFootCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         """Récupère les données et adapte l'intervalle de polling."""
         self.sync_status = SYNC_STATUS_FETCHING
         try:
-            standings, events = await self.source.fetch(self.team_id)
+            standings, events = await self.source.fetch(self._fixed_team_id)
         except aiohttp.ClientResponseError as err:
             if err.status == 429:
                 self.sync_status = SYNC_STATUS_RATE_LIMITED

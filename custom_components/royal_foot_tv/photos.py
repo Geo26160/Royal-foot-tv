@@ -1,4 +1,15 @@
-"""Portraits de joueurs : uniquement des images libres de Wikimedia Commons."""
+"""Portraits de joueurs : uniquement des images libres (Wikimedia Commons + Openverse).
+
+Sources, dans l'ordre :
+1. Cache local / mémoire
+2. Photos déposées à la main dans /config/www/royal_foot_tv/players/
+3. Wikidata P18 (Commons)
+4. Image libre de l'article Wikipédia (Commons)
+5. Recherche directe sur Commons (nom de fichier)
+6. Openverse (licences CC commerciales + modification uniquement)
+
+Aucune image propriétaire n'est jamais utilisée.
+"""
 from __future__ import annotations
 
 import asyncio
@@ -16,30 +27,41 @@ _LOGGER = logging.getLogger(__name__)
 # adresse de la photo -> « auteur, licence » (attribution exigée par les licences CC)
 CREDITS: dict[str, str] = {}
 
-# ───────────────────────── Photos manquantes (Wikimedia) ───────────────────────
+# ───────────────────────── Photos manquantes (Wikimedia / Openverse) ───────────
 # Le joueur est identifié sur Wikidata (footballeur + date de naissance, sinon club),
 # puis la photo de sa fiche (propriété P18) est servie par Wikimedia Commons.
-_UA = "royal_foot_tv/2.0.5 (https://github.com/Geo26160/Royal-foot-tv)"
+_UA = "royal_foot_tv/2.0.8 (https://github.com/Geo26160/Royal-foot-tv)"
 _WIKI_HEADERS = {"User-Agent": _UA, "Accept": "application/json"}
 WIKIDATA_API = "https://www.wikidata.org/w/api.php"
 COMMONS_FILE = "https://commons.wikimedia.org/wiki/Special:FilePath/{file}?width=330"
+OPENVERSE_API = "https://api.openverse.org/v1/images/"
+_PAUSE: dict[str, float] = {}  # pause après un quota atteint
 _FOOTBALLER = "Q937857"
+_FOOT_WORDS = frozenset({"football", "footballer", "soccer", "futbol", "futebol", "footballeur", "calcio"})
+_CHECKED = "#rft-ok"  # marque les photos Openverse passées par le contrôle strict
 _FOOTBALL_CLUB = "Q476028"
 _WIKIPEDIAS = ("fr", "en", "es", "pt", "it", "de", "nl")
 _MAX_AGE = 42  # au-delà, un homonyme ne peut plus être le joueur cherché
+_IMAGE_EXT = frozenset({"jpg", "jpeg", "png", "webp"})  # portraits librement utilisables
+# Silhouette libre (CC0 / public domain) — affichée seulement si aucune photo trouvée
+# et que le appelant demande explicitement un placeholder (async_find_photo(..., placeholder=True)).
+# Par défaut on laisse "" pour que la carte affiche les initiales.
+PLACEHOLDER_URL = (
+    "https://commons.wikimedia.org/wiki/Special:FilePath/"
+    "Person_icon_BLACK-01.svg?width=330"
+)
 _CLUB_IDS: dict[str, list[str]] = {}
 _TRIED_WITH_ID: set[str] = set()  # joueurs déjà cherchés avec nom complet ou date de naissance
 _WIKI_CACHE: dict[str, str] = {}
 WIKI_REASONS: dict[str, str] = {}  # diagnostic : pourquoi un joueur n’a pas de photo
 _WIKI_LOCK = asyncio.Lock()
 _WIKI_GAP = 0.6
-_last = {"wiki": 0.0}
+_last = {"wiki": 0.0, "openverse": 0.0}
 # Mots trop communs pour distinguer deux clubs
 _CLUB_NOISE = frozenset(
     "fc cf sc ac as sk fk afc cs cd ud rc us sv tsg club football futbol foot calcio de la le "
     "sporting real athletic atletico united city olympique stade racing union".split()
 )
-
 
 _PLAIN = str.maketrans("øłđı", "oldi")
 
@@ -63,7 +85,7 @@ async def _throttle(kind: str, gap: float) -> None:
     _last[kind] = time.monotonic()
 
 
-async def _wikidata(session: aiohttp.ClientSession, params: dict, url: str = WIKIDATA_API, retry: bool = True) -> dict:
+async def _wikidata(session: aiohttp.ClientSession, params: dict, url: str = WIKIDATA_API, retry: int = 2) -> dict:
     async with _WIKI_LOCK:
         await _throttle("wiki", _WIKI_GAP)
         async with session.get(
@@ -76,9 +98,10 @@ async def _wikidata(session: aiohttp.ClientSession, params: dict, url: str = WIK
             data = await resp.json(content_type=None)
     if "error" in data:
         code = str(data["error"].get("code", "erreur Wikidata"))
-        if retry and ("busy" in code or "ratelimit" in code):
-            await asyncio.sleep(5)
-            return await _wikidata(session, params, url, False)
+        # Wikidata / CirrusSearch souvent saturé : on attend et on réessaie
+        if retry > 0 and ("busy" in code or "ratelimit" in code or "cirrussearch" in code):
+            await asyncio.sleep(4 + (2 - retry) * 3)
+            return await _wikidata(session, params, url, retry - 1)
         raise ValueError(code)
     return data
 
@@ -120,8 +143,28 @@ def _same_club(team: str, club_names: list[str]) -> bool:
     return any(wanted <= set(_norm(n).split()) for n in club_names)
 
 
+def _name_overlap(wanted: set[str], names: list[str]) -> bool:
+    """Au moins le nom de famille (dernier mot) + un autre élément en commun."""
+    for n in names:
+        parts = set(_norm(n).split())
+        if not parts:
+            continue
+        if wanted <= parts:
+            return True
+        # nom de famille + initiale ou prénom
+        if wanted & parts and (wanted & parts) >= {max(wanted, key=len)}:
+            return True
+    return False
+
+
 def pick_player(name: str, team: str, birth: str, entities: list[dict], clubs: dict[str, list[str]]) -> dict | None:
-    """La seule fiche qui correspond avec certitude, sinon None (mieux vaut pas de photo)."""
+    """La seule fiche qui correspond avec certitude, sinon None (mieux vaut pas de photo).
+
+    Matching un peu plus tolérant qu'avant :
+    - date de naissance exacte (ou même année + club) suffit souvent ;
+    - prêt / ancien club : on accepte aussi les clubs non « current » si la date matche ;
+    - nom complet unique + âge plausible reste accepté sans club.
+    """
     wanted = set(_norm(name).split())
     try:
         born = date.fromisoformat(birth[:10]) if birth else None
@@ -131,40 +174,55 @@ def pick_player(name: str, team: str, birth: str, entities: list[dict], clubs: d
     for ent in entities:
         if not any(v.get("id") == _FOOTBALLER for v in _values(ent, "P106")):
             continue
-        if not any(wanted & set(_norm(n).split()) for n in _names_of(ent)):
+        ent_names = _names_of(ent)
+        if not any(wanted & set(_norm(n).split()) for n in ent_names):
             continue
         parts = _norm(name).split()
+        # « P. Victor » : l'initiale doit coller
         if len(parts) > 1 and len(parts[0]) == 1 and not any(
-                n.startswith(parts[0]) and parts[-1] in n.split() for n in map(_norm, _names_of(ent))):
+                n.startswith(parts[0]) and parts[-1] in n.split() for n in map(_norm, ent_names)):
             continue
         dates = _birth_dates(ent)
-        club = bool(team) and any(
+        # club actuel
+        club_now = bool(team) and any(
             _same_club(team, clubs.get(v.get("id"), [])) for v in _values(ent, "P54", current=True)
         )
+        # club (même passé) — utile en cas de prêt / transfert récent
+        club_any = bool(team) and any(
+            _same_club(team, clubs.get(v.get("id"), [])) for v in _values(ent, "P54", current=False)
+        )
         if born and dates:
-            ok = any(abs((d - born).days) <= 1 for d in dates)  # 1 jour : fuseaux horaires
-            # date saisie différemment : nom complet + club + même année suffisent
+            ok = any(abs((d - born).days) <= 1 for d in dates)  # 1 jour : fuseaux
+            # même année + (club actuel OU club passé OU nom complet)
             ok = ok or (
-                club
-                and any(d.year == born.year for d in dates)
-                and any(wanted <= set(_norm(n).split()) for n in _names_of(ent))
+                any(d.year == born.year for d in dates)
+                and (
+                    club_now
+                    or club_any
+                    or any(wanted <= set(_norm(n).split()) for n in ent_names)
+                )
             )
         else:
-            ok = club
+            ok = club_now or (club_any and any(wanted <= set(_norm(n).split()) for n in ent_names))
         if ok:
-            matches.append((ent, club))
+            matches.append((ent, club_now or club_any))
     if not matches and not born:
         only = _only_full_name(name, entities)
         if only:
             return only
-    if len(matches) > 1:  # doublons : la fiche du club actuel, puis celle qui a une image
+    # avec date de naissance : accepter un seul footballeur du bon âge même sans club
+    if not matches and born:
+        only = _only_full_name(name, entities, born=born)
+        if only:
+            return only
+    if len(matches) > 1:  # doublons : la fiche du club, puis celle qui a une image
         matches = [m for m in matches if m[1]] or matches
     if len(matches) > 1:
         matches = [m for m in matches if _values(m[0], "P18")] or matches
     return matches[0][0] if len(matches) == 1 else None
 
 
-def _only_full_name(name: str, entities: list[dict]) -> dict | None:
+def _only_full_name(name: str, entities: list[dict], born: date | None = None) -> dict | None:
     """Nom complet porté par un seul footballeur en âge de jouer (club Wikidata absent ou périmé)."""
     full = _norm(name)
     parts = full.split()
@@ -177,8 +235,14 @@ def _only_full_name(name: str, entities: list[dict]) -> dict | None:
     ]
     if len(same) != 1:
         return None
+    ent = same[0]
+    dates = _birth_dates(ent)
+    if born and dates:
+        if not any(abs((d - born).days) <= 1 or d.year == born.year for d in dates):
+            return None
+        return ent
     oldest = date.today().year - _MAX_AGE
-    return same[0] if any(d.year >= oldest for d in _birth_dates(same[0])) else None
+    return ent if any(d.year >= oldest for d in dates) or not dates else None
 
 
 async def _club_ids(session: aiohttp.ClientSession, team: str) -> list[str]:
@@ -198,7 +262,7 @@ def explain_refusal(name: str, team: str, birth: str, entities: list[dict], club
     if not entities:
         return "aucun résultat de recherche"
     if pick_player(name, team, birth, entities, clubs):
-        return "fiche trouvée mais aucune image libre (Wikidata, Wikipédia)"
+        return "fiche trouvée mais aucune image libre (Wikidata, Wikipédia, Openverse)"
     seen = []
     for ent in entities[:5]:
         label = (_names_of(ent) or ["?"])[0]
@@ -227,6 +291,12 @@ def identify(name: str, squad: list[dict]) -> dict | None:
     return same[0] if len(same) == 1 else None
 
 
+def _is_portrait_file(file: str) -> bool:
+    """JPEG / PNG / WebP uniquement (écarte SVG drapeaux, SVG logos, etc.)."""
+    ext = file.rpartition(".")[2].lower()
+    return ext in _IMAGE_EXT
+
+
 async def _commons_photo(session: aiohttp.ClientSession, name: str) -> str:
     """Photo de Commons dont le nom de fichier contient le nom complet du joueur ; '' sinon."""
     words = _norm(name).split()
@@ -239,10 +309,57 @@ async def _commons_photo(session: aiohttp.ClientSession, name: str) -> str:
     for hit in (data.get("query") or {}).get("search") or []:
         file = (hit.get("title") or "").partition(":")[2]
         stem, _, ext = file.rpartition(".")
-        if ext.lower() in ("jpg", "jpeg") and f" {' '.join(words)} " in f" {_norm(stem.replace('_', ' '))} ":
+        if ext.lower() in _IMAGE_EXT and f" {' '.join(words)} " in f" {_norm(stem.replace('_', ' '))} ":
             url = _commons_url(file)
             if await _credit(session, url, file):
                 return url
+    return ""
+
+
+async def _openverse_photo(session: aiohttp.ClientSession, name: str, team: str = "") -> str:
+    """Dernier recours : photo libre sur Openverse (CC commercial + modification).
+
+    Filtre strict : license_type=commercial,modification → redistribution publique OK.
+    On exige que le titre ou les tags contiennent le nom du joueur.
+    """
+    words = _norm(name).split()
+    if len(words) < 2 or len(words[0]) == 1:
+        return ""
+    query = name
+    if team:
+        query = f"{name} {team} football"
+    else:
+        query = f"{name} football"
+    data = await _get_secondary(session, "openverse", OPENVERSE_API, {
+        "q": query,
+        "license_type": "commercial,modification",
+        "category": "photograph",
+        "page_size": 8,
+        "format": "json",
+    }, 1.0)
+
+    full_name = f" {' '.join(words)} "
+    for hit in data.get("results") or []:
+        title = _norm(hit.get("title") or "")
+        tags = " ".join(
+            _norm(t.get("name") if isinstance(t, dict) else t)
+            for t in (hit.get("tags") or []) if isinstance(t, (str, dict))
+        )
+        creator = (hit.get("creator") or "").strip() or "auteur inconnu"
+        license_name = (hit.get("license") or "").strip() or "CC"
+        # le nom complet, mots à la suite, doit figurer dans le titre
+        if full_name not in f" {title} ":
+            continue
+        # et le titre ou les tags doivent parler de football ou du club
+        text = f"{title} {tags}"
+        if not (_FOOT_WORDS & set(text.split()) or (team and _same_club(team, [text]))):
+            continue
+        url = (hit.get("url") or hit.get("thumbnail") or "").strip()
+        if not url or not url.startswith("http"):
+            continue
+        url = url.partition("#")[0] + _CHECKED
+        CREDITS[url] = f"{creator}, {license_name} (Openverse)"
+        return url
     return ""
 
 
@@ -287,6 +404,11 @@ async def _wiki_photo(
             club_ids = list(dict.fromkeys(
                 v.get("id") for e in entities for v in _values(e, "P54", current=True) if v.get("id")
             ))[:50]
+            # aussi les clubs passés pour le matching tolérant
+            club_ids_any = list(dict.fromkeys(
+                v.get("id") for e in entities for v in _values(e, "P54", current=False) if v.get("id")
+            ))[:50]
+            club_ids = list(dict.fromkeys(club_ids + club_ids_any))[:50]
             if club_ids:
                 data = await _wikidata(session, {
                     "action": "wbgetentities", "ids": "|".join(club_ids),
@@ -298,17 +420,36 @@ async def _wiki_photo(
                 break
         images = _values(player, "P18") if player else []
         if images:
-            photo = _commons_url(images[0])
-            await _credit(session, photo, images[0])
-        elif player:
+            # P18 peut être PNG / WebP — on accepte tout fichier portrait
+            file = images[0]
+            if _is_portrait_file(file) or not file.rpartition(".")[2]:
+                photo = _commons_url(file)
+                await _credit(session, photo, file)
+            else:
+                # SVG ou autre : on tente quand même via Wikipedia / Commons search
+                photo = ""
+        if player and not photo:
             photo = await _wikipedia_photo(session, player)
         if player and not photo:
             labels = player.get("labels") or {}
             label = next((labels[k]["value"] for k in ("fr", "en", "mul") if k in labels), wanted)
             photo = await _commons_photo(session, label)
+        down = False
+        if not photo and len(_norm(wanted).split()) >= 2:
+            photo = await _fallback_photo(session, wanted, team)
+            down = photo is None
     except (aiohttp.ClientError, asyncio.TimeoutError, ValueError) as err:
         _note(key, name, f"erreur Wikidata : {type(err).__name__} {err}", logging.WARNING)
+        # Wikidata en panne / saturé : on tente quand même les sources de secours
+        photo = await _fallback_photo(session, wanted, team) if len(_norm(wanted).split()) >= 2 else None
+        if photo:
+            _WIKI_CACHE[key] = photo
+            WIKI_REASONS.pop(key, None)
+            return photo
         return None
+    if down:  # rien n'est mémorisé : le joueur sera recherché à nouveau
+        _note(key, name, "source de secours indisponible, nouvel essai plus tard")
+        return ""
     _WIKI_CACHE[key] = photo
     if birth or full:
         _TRIED_WITH_ID.add(key)
@@ -317,6 +458,42 @@ async def _wiki_photo(
     else:
         _note(key, name, explain_refusal(wanted, team, birth, entities, clubs))
     return photo
+
+
+class _Unavailable(Exception):
+    """Source de secours en panne ou quota atteint."""
+
+
+async def _get_secondary(
+    session: aiohttp.ClientSession, kind: str, url: str, params: dict, gap: float
+) -> dict:
+    if time.monotonic() < _PAUSE.get(kind, 0):
+        raise _Unavailable(kind)
+    await _throttle(kind, gap)
+    try:
+        async with session.get(
+            url, params=params, headers=_WIKI_HEADERS, timeout=aiohttp.ClientTimeout(total=12)
+        ) as resp:
+            if resp.status != 200:
+                if resp.status == 429:
+                    _PAUSE[kind] = time.monotonic() + 600
+                raise _Unavailable(f"{kind} {resp.status}")
+            return await resp.json(content_type=None)
+    except (aiohttp.ClientError, asyncio.TimeoutError, ValueError) as err:
+        raise _Unavailable(f"{kind} {type(err).__name__}") from None
+
+
+async def _fallback_photo(session: aiohttp.ClientSession, name: str, team: str) -> str | None:
+    """Openverse. None si rien trouvé alors que la source n'a pas répondu."""
+    down = False
+    for search in (_openverse_photo,):
+        try:
+            if photo := await search(session, name, team):
+                return photo
+        except _Unavailable as err:
+            _LOGGER.debug("Photo %s : %s", name, err)
+            down = True
+    return None if down else ""
 
 
 def _commons_url(file: str) -> str:
@@ -336,8 +513,8 @@ async def _wikipedia_photo(session: aiohttp.ClientSession, player: dict) -> str:
         }, f"https://{lang}.wikipedia.org/w/api.php")
         for page in (data.get("query") or {}).get("pages") or []:
             file = page.get("pageimage") or ""
-            # JPEG seulement : écarte drapeaux, écussons et dessins
-            if file.lower().endswith((".jpg", ".jpeg")):
+            # JPEG / PNG / WebP : écarte drapeaux SVG et dessins vectoriels
+            if _is_portrait_file(file):
                 url = _commons_url(file)
                 if await _credit(session, url, file):
                     return url
@@ -377,14 +554,26 @@ def apply_local_photos(found: dict[str, Any], local: dict[str, str]) -> int:
     return n
 
 
+def _trusted(url: str) -> bool:
+    """Faux pour les anciennes photos Openverse, acceptées sans contrôle strict."""
+    return url.startswith(("/local/", COMMONS_FILE.partition("{")[0])) or url.endswith(_CHECKED)
+
+
+def _drop_untrusted(rows: list[dict]) -> None:
+    for row in rows:
+        if row.get("photo") and not _trusted(row["photo"]):
+            row.pop("photo")
+
+
 def apply_cached_photos(found: dict[str, Any]) -> int:
     """Remet tout de suite les photos déjà connues. Retourne le nombre de photos ajoutées."""
     added = 0
     for rows in (found.get("scorers") or [], found.get("assisters") or []):
+        _drop_untrusted(rows)
         for row in rows:
             if not row.get("photo"):
                 url = PHOTO_URLS.get(photo_key(row.get("name"), row.get("team", "")))
-                if url:
+                if url and _trusted(url):
                     row["photo"] = url
                     added += 1
     return added
@@ -395,11 +584,12 @@ async def async_enrich_photos(
 ) -> bool:
     """Complète les photos manquantes (modifie `found`). True si au moins une a été ajoutée.
 
-    Source en ligne unique : Wikimedia. `on_progress()` est appelée toutes les 3 photos trouvées.
+    Source en ligne : Wikimedia puis Openverse. `on_progress()` est appelée toutes les 3 photos trouvées.
     """
     added = 0
     failures = 0
     for rows in (found.get("scorers") or [], found.get("assisters") or []):
+        _drop_untrusted(rows)
         for row in rows:
             if row.get("photo"):
                 continue
@@ -407,8 +597,9 @@ async def async_enrich_photos(
                                            row.get("full_name", ""))
             if photo is None:
                 failures += 1
-                if failures >= 3:  # service en panne ou quota : on réessaiera plus tard
+                if failures >= 8:  # services saturés : on arrête, la carte réessaiera plus tard
                     return added > 0
+                await asyncio.sleep(1.5)  # laisse respirer CirrusSearch / Openverse
                 continue
             failures = 0
             if photo:
@@ -420,20 +611,35 @@ async def async_enrich_photos(
 
 
 async def async_find_photo(
-    session: aiohttp.ClientSession, name: str, team: str = "", birth: str = "", full: str = ""
+    session: aiohttp.ClientSession,
+    name: str,
+    team: str = "",
+    birth: str = "",
+    full: str = "",
+    *,
+    placeholder: bool = False,
 ) -> str | None:
-    """Photo d'un joueur : mémoire, puis Wikimedia. '' si aucune, None si en panne."""
+    """Photo d'un joueur : mémoire, puis Wikimedia / Openverse.
+
+    '' si aucune image libre, None si service en panne.
+    Si placeholder=True et aucune photo, renvoie PLACEHOLDER_URL (silhouette libre).
+    """
     key = photo_key(name, team)
     if PHOTO_URLS.get(key):
-        return PHOTO_URLS[key]
+        if _trusted(PHOTO_URLS[key]):
+            return PHOTO_URLS[key]
+        del PHOTO_URLS[key]
     photo = await _wiki_photo(session, name, team, birth, full)
     if photo:
         PHOTO_URLS[key] = photo
+        return photo
+    if photo == "" and placeholder:
+        return PLACEHOLDER_URL
     return photo
 
 
 def is_known_without_photo(name: str, team: str = "") -> bool:
-    """Vrai si Wikimedia a déjà répondu « pas de fiche sûre » pour ce joueur."""
+    """Vrai si Wikimedia / Openverse a déjà répondu « pas de fiche sûre » pour ce joueur."""
     return _WIKI_CACHE.get(photo_key(name, team)) == ""
 
 

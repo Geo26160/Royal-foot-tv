@@ -7,10 +7,10 @@ from math import exp, factorial
 from .sources import standings
 
 EUROPE = ("uefa_cl", "uefa_el", "uefa_conf")
-DOMESTIC = ("ligue1", "ligue2", "premier_league", "laliga", "bundesliga", "serie_a",
+DOMESTIC = ("ligue1", "ligue2", "premier_league", "laliga", "bundesliga", "bundesliga2", "liga3", "serie_a",
             "liga_portugal", "jupiler_pro")
 
-DIVISION = {"ligue2": 0.7}  # correction grossière pour comparer Ligue 2 et Ligue 1 en coupe
+DIVISION = {"ligue2": 0.7, "bundesliga2": 0.7, "liga3": 0.5}  # correction grossière pour comparer Ligue 2 et Ligue 1 en coupe
 MIN_GAMES = 3
 # Coupe de France : (attaque, défense) selon la division ; une défense élevée encaisse plus
 LEVELS = {1: (1.0, 1.0), 2: (0.65, 1.4), 3: (0.4, 2.2)}

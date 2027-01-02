@@ -18,7 +18,7 @@ from . import highlightly as hl
 from . import corrections
 from . import logos
 from . import schedule
-from . import registry, stadiums as known_stadiums, uefa, wikidata
+from . import openligadb, registry, stadiums as known_stadiums, uefa, wikidata
 from .stats import Collector
 
 _LOGGER = logging.getLogger(__name__)
@@ -182,6 +182,8 @@ class PublicSource:
         of_code, fd_code, zone = COMPETITIONS.get(self.league_id, (None, None, None))
         today = dt_util.now().date()
         season = today.year if today.month >= 7 else today.year - 1
+        if self.league_id in openligadb.LEAGUES:
+            return await self._openligadb(season)
         if self.api_key and fd_code:
             try:
                 return await self._football_data(fd_code, season)
@@ -238,6 +240,21 @@ class PublicSource:
             out.append(_event(
                 when, m["team1"], m["team2"], goals, pens,
                 int(number.group()) if number else None, "regular season", season, goals is not None,
+            ))
+        return out
+
+    async def _openligadb(self, season: int) -> list[dict]:
+        out = []
+        for m in await openligadb.season_matches(self.hass, self.league_id, season):
+            stamp = m.get("matchDateTimeUTC")
+            if not stamp:
+                continue
+            goals = openligadb.final_score(m)
+            out.append(_event(
+                datetime.fromisoformat(stamp.replace("Z", "+00:00")),
+                m["team1"]["teamName"], m["team2"]["teamName"], goals, None,
+                (m.get("group") or {}).get("groupOrderID"), "regular season",
+                season, goals is not None,
             ))
         return out
 
@@ -365,8 +382,37 @@ class PublicSource:
         if not candidates:
             return
 
+        # Scores déjà reçus (match touché dans une carte) : affichés pour tous, sans requête
+        for c in candidates:
+            if c["followed"] or c["age"] < 0:
+                continue
+            try:
+                fetched, rows = await self.hl.peek(self.league_id, c["day"])
+            except Exception as err:  # noqa: BLE001
+                _LOGGER.debug("Highlightly cache %s : %s", c["day"], err)
+                continue
+            for m in rows:
+                if not (hl.same_team(m.get("homeTeam", {}).get("name", ""), c["home"])
+                        and hl.same_team(m.get("awayTeam", {}).get("name", ""), c["away"])):
+                    continue
+                phase = _phase(m)
+                if phase != "pre" and hl.score_of(m)[0]:
+                    _apply(c["event"], m)
+                    if phase == "post":
+                        self.hl.remember(f"_final|{c['key']}", m)
+                    else:
+                        # minute figée : on montre plutôt l'heure du relevé
+                        c["event"]["status"]["displayClock"] = ""
+                        c["event"]["live_data_at"] = datetime.fromtimestamp(fetched, timezone.utc).isoformat()
+                        c["saved"] = {"match": m, "at": fetched}
+                break
+
         mine = [c for c in candidates if c["followed"]]
-        ending = [c for c in candidates if not c["followed"] and c["age"] >= 110 * 60]
+        # Avec football-data, aucune requête de fin de match pour les équipes non suivies :
+        # le score final en vient, Highlightly ne sert qu'en secours après 2 h 30.
+        football_data = bool(self.api_key and COMPETITIONS.get(self.league_id, (None, None, None))[1])
+        ending = [] if football_data else [
+            c for c in candidates if not c["followed"] and c["age"] >= 110 * 60]
         started = [c for c in mine if c["age"] >= 0]
         half_time = bool(started) and all(
             ((c["saved"].get("match") or {}).get("state") or {}).get("description") == "Half time"
@@ -417,6 +463,11 @@ class PublicSource:
 
     async def leaders(self, season: int) -> dict:
         """Buteurs et passeurs : football-data.org uniquement."""
+        if self.league_id in openligadb.LEAGUES:
+            data = await openligadb.season_matches(self.hass, self.league_id, season)
+            rows = [{**p, "team": club(p["team"])["displayName"], "team_logo": PLACEHOLDER_LOGO,
+                     "played": None, "photo": "", "birth": None} for p in openligadb.scorers(data)]
+            return await self._with_logos({**_top(rows), "source": "OpenLigaDB", "note": ""})
         code = COMPETITIONS.get(self.league_id, (None, None, None))[1]
         if not (self.api_key and code):
             return await self._computed_leaders(season)
@@ -436,10 +487,12 @@ class PublicSource:
 
     @property
     def has_leaders(self) -> bool:
-        return bool(self.api_key or self.hl)
+        return bool(self.api_key or self.hl or self.league_id in openligadb.LEAGUES)
 
     @property
     def attribution(self) -> str:
+        if self.league_id in openligadb.LEAGUES:
+            return "Données OpenLigaDB (ODbL) – openligadb.de"
         _, code, _ = COMPETITIONS.get(self.league_id, (None, None, None))
         if code and self.api_key:
             return "Football data provided by the Football-Data.org API"

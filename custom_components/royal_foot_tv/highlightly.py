@@ -33,6 +33,8 @@ NAMES = {
     "premier_league": ("England", ["premier league"]),
     "laliga": ("Spain", ["la liga", "laliga", "primera division"]),
     "bundesliga": ("Germany", ["bundesliga"]),
+    "bundesliga2": ("Germany", ["2. bundesliga"]),
+    "liga3": ("Germany", ["3. liga"]),
     "serie_a": ("Italy", ["serie a"]),
     "liga_portugal": ("Portugal", ["primeira liga", "liga portugal"]),
     "jupiler_pro": ("Belgium", ["jupiler pro league", "first division a"]),
@@ -217,6 +219,47 @@ class Client:
         self._store.async_delay_save(lambda: self._cache, 5)
         return data
 
+    async def match_detail(self, found: dict, popup: bool) -> dict:
+        """Fiche d'un match. En direct, pop-up fermé, elle n'est redemandée que si le score change."""
+        await self._load()
+        path = f"/matches/{found['id']}"
+        hit = self._cache.get(f"{path}?[]")
+        old = (hit[1][0] if isinstance(hit[1], list) else hit[1]) if hit else None
+        state = found.get("state") or {}
+        desc = state.get("description")
+        score = (state.get("score") or {}).get("current")
+        seen_key = f"_seen|{found['id']}"
+        seen = (self._cache.get(seen_key) or [0, {}])[1]
+        retried = bool(seen.get("retried")) and seen.get("score") == score
+        retry = False
+        if desc in DONE:  # une dernière fois à la fin
+            ttl = DAY if old and (old.get("state") or {}).get("description") in DONE else 0
+        elif desc not in LIVE:
+            ttl = 1800
+        elif not old or popup:
+            ttl = LIVE_TTL
+        elif seen.get("score") != score:
+            ttl = 0
+        else:
+            goals = sum(score_of(found)[0] or [])
+            named = sum(1 for e in old.get("events") or []
+                        if plain(e.get("type")) in ("goal", "own goal", "penalty"))
+            # buteur pas encore publié : un seul nouvel essai, 5 minutes plus tard
+            retry = named < goals and not retried and time.time() - hit[0] >= LIVE_TTL
+            ttl = 0 if retry else DAY
+        try:
+            data = await self.get(path, ttl)
+        except (aiohttp.ClientError, asyncio.TimeoutError, ValueError):
+            if not old:
+                raise
+            data = old
+        new = self._cache.get(f"{path}?[]")
+        if new and (not hit or new[0] != hit[0]):
+            self._cache[seen_key] = [time.time(), {"score": score, "retried": retried or retry}]
+        match = data[0] if isinstance(data, list) else data
+        # score et minute viennent de la liste du jour, plus récente que la fiche gardée
+        return match if desc in DONE else {**match, "state": state}
+
     async def lineups(self, match_id, kickoff: datetime) -> dict | None:
         """Compositions gardées en cache ; demandées seulement à l'ouverture de l'onglet."""
         await self._load()
@@ -275,6 +318,14 @@ class Client:
         """Quota du jour atteint : plus aucune requête jusqu'à minuit UTC."""
         return (self._day == datetime.now(timezone.utc).date()
                 and self.remaining is not None and self.remaining <= RESERVE)
+
+    async def peek(self, league_id: str, date: str) -> tuple[float | None, list[dict]]:
+        """Liste du jour déjà en cache (heure de réception, matchs), sans demander les matchs."""
+        await self._load()
+        league = await self.league(league_id)
+        params = {"leagueId": str(league["id"]), "date": date}
+        hit = self._cache.get(f"/matches?{sorted(params.items())}")
+        return (hit[0], hit[1].get("data", [])) if hit else (None, [])
 
     async def day_fetched(self, league_id: str, date: str) -> float | None:
         """Heure à laquelle la liste du jour en cache a été reçue."""
