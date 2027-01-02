@@ -113,19 +113,55 @@ Chacun utilise sa propre clé. Sans clé, les résultats peuvent avoir plusieurs
 
 ## Personnaliser
 
-Dans **Paramètres → Appareils et services → Royal Foot TV → Configurer**, vous pouvez :
+Dans **Paramètres → Appareils et services → Royal Foot TV**, touchez la roue dentée ⚙️ :
 
-- recevoir un rappel avant le match et des notifications (coup d’envoi, buts, fin du match) ;
-- faire réagir vos lampes aux couleurs de votre équipe ;
-- corriger un horaire ou un stade erroné.
+- d’une **compétition**, pour le rappel avant le match, les notifications (coup d’envoi, buts, fin du match) et les lampes aux couleurs de votre équipe ;
+- de **Gestion générale**, pour les écussons et la correction d’un horaire ou d’un stade.
+
+Si **Gestion générale** n’apparaît pas, touchez **Ajouter une entrée** (ou **Ajouter une intégration → Royal Foot TV**), puis choisissez **Gestion générale**.
 
 ### Écussons des clubs
 
-Aucun logo n’est fourni : les cartes affichent les initiales. Pour ajouter vos propres images, dont vous devez avoir le droit d’usage :
+Aucun logo n’est fourni : les cartes affichent les initiales. Vous pouvez ajouter vos images, qui restent enregistrées **en local** dans votre Home Assistant.
 
-1. Nommez chaque fichier comme le club (`lyon.png`, `saint-etienne.svg`), et regroupez-les dans un zip s’il y en a plusieurs.
-2. Ajoutez l’intégration Royal Foot TV en choisissant **Gestion générale**.
-3. Ouvrez **Configurer → Gérer les écussons** et choisissez le fichier.
+#### 1. Récupérer les images
+
+Vous les trouverez sur internet, par exemple :
+
+- le site officiel du club (souvent dans l’espace presse) ;
+- [Wikimedia Commons](https://commons.wikimedia.org) ;
+- [Football Logos](https://football-logos.cc) ;
+- [Logowik](https://logowik.com).
+
+Les écussons sont des marques appartenant aux clubs. Vérifiez les conditions de chaque site et votre droit d’utiliser les images, et ne les redistribuez pas.
+
+#### 2. Préparer les fichiers
+
+- Formats acceptés : **PNG, SVG, WEBP, JPG**. Préférez un fond transparent.
+- 2 Mo maximum par image.
+- Nommez chaque fichier comme le club : `lyon.png`, `saint-etienne.svg`, `manchester-city.png`.
+- Pour plusieurs clubs, regroupez les images dans un seul fichier **zip** (600 images maximum).
+
+Sur iPhone : dans l’application **Fichiers**, sélectionnez les images, puis **⋯ → Compresser**.
+
+#### 3. Importer
+
+Ouvrez la roue dentée de **Gestion générale**, puis **Gérer les écussons**.
+
+| Gestion générale | Menu | Import |
+|:---:|:---:|:---:|
+| <img src="docs/images/ecussons-entree.jpg" width="220"> | <img src="docs/images/ecussons-menu.jpg" width="220"> | <img src="docs/images/ecussons-import.jpg" width="220"> |
+| Touchez la roue dentée. | Choisissez **Gérer les écussons**. | Touchez **Fichier**, choisissez l’image ou le zip, puis **Valider**. |
+
+Pour une image seule, indiquez aussi le nom du club dans le champ **Club**. Un nouvel import remplace l’écusson du même club.
+
+Si un écusson n’apparaît pas, rechargez la page ou videz le cache de l’application, et vérifiez le nom du fichier.
+
+### Corriger un horaire ou un stade
+
+Quand la source n’est pas encore à jour, choisissez **Corriger un horaire ou un stade**, sélectionnez le match, puis saisissez la date et l’heure ou le stade. La case **Supprimer la correction** permet de revenir aux données d’origine.
+
+<img src="docs/images/correction-match.jpg" width="300">
 
 ---
 
